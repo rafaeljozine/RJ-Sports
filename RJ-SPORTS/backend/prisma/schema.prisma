@@ -64,7 +64,8 @@ model Produto {
   stock        Int         @default(0)
   fornecedorId String?
   fornecedor   Fornecedor? @relation(fields: [fornecedorId], references: [id], onDelete: SetNull)
-  imagem       String?
+  imagem       String? // foto principal (= primeira de "imagens")
+  imagens      String      @default("[]") // todas as fotos, por ordem (JSON)
   tamanhos     String      @default("[]")
   publico      String      @default("[]")
   idades       String      @default("[]")

@@ -71,6 +71,38 @@
       "</div>"
     : "";
 
+  /* ---------- Galeria de fotos ---------- */
+  var fotos = (p.imagens && p.imagens.length ? p.imagens : [p.imagem]).filter(Boolean);
+  var SETA = function (d) {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="' +
+      (d < 0 ? "m15 6-6 6 6 6" : "m9 6 6 6-6 6") + '"/></svg>';
+  };
+
+  function htmlGaleria() {
+    var slides = fotos.map(function (url, i) {
+      return '<div class="galeria__slide"><img' + RJS.atributosImagem(url, "(max-width: 900px) 100vw, 50vw") +
+        ' alt="' + e(p.nome) + (fotos.length > 1 ? " — foto " + (i + 1) + " de " + fotos.length : "") + '"' +
+        (i === 0 ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"') + ' data-falha="remover"></div>';
+    }).join("");
+    var controlos = fotos.length > 1
+      ? '<button type="button" class="galeria__seta galeria__seta--ant" data-galeria="-1" aria-label="Foto anterior">' + SETA(-1) + "</button>" +
+        '<button type="button" class="galeria__seta galeria__seta--seg" data-galeria="1" aria-label="Foto seguinte">' + SETA(1) + "</button>" +
+        '<span class="galeria__contador" id="galeria-contador" aria-live="polite">1 / ' + fotos.length + "</span>"
+      : "";
+    return '<div class="galeria__pista" id="galeria-pista" tabindex="0" role="group" aria-roledescription="galeria" aria-label="Fotos de ' + e(p.nome) + '">' +
+      slides + "</div>" + controlos +
+      (fotos.length ? '<button type="button" class="galeria__ampliar" data-ampliar aria-label="Ver as fotos em ecrã inteiro">' +
+        '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>' : "");
+  }
+
+  function htmlMiniaturas() {
+    if (fotos.length < 2) return "";
+    return '<div class="galeria__miniaturas" role="tablist" aria-label="Escolher foto">' + fotos.map(function (url, i) {
+      return '<button type="button" class="galeria__miniatura' + (i === 0 ? " ativa" : "") + '" data-ir="' + i + '" role="tab" aria-selected="' + (i === 0) +
+        '" aria-label="Ver foto ' + (i + 1) + '"><img' + RJS.atributosImagem(url, "72px") + ' alt="" loading="lazy" decoding="async" data-falha="esconder"></button>';
+    }).join("") + "</div>";
+  }
+
   alvo.innerHTML =
     '<nav class="migalhas" aria-label="Caminho">' +
     '  <a href="index.html">Início</a><span aria-hidden="true">/</span>' +
@@ -83,10 +115,10 @@
     '  <div class="produto__media">' +
     '    <div class="produto__imagem" id="imagem-produto">' +
     '      <span class="cartao-produto__marcador" aria-hidden="true">' + e(RJS.iniciais(p.nome)) + "</span>" +
-    '      <img' + RJS.atributosImagem(p.imagem, "(max-width: 900px) 100vw, 50vw") +
-      ' alt="' + e(p.nome) + '" fetchpriority="high" data-falha="remover">' +
+    htmlGaleria() +
     '      <div class="cartao-produto__etiquetas">' + etiquetas + "</div>" +
     "    </div>" +
+    htmlMiniaturas() +
     "  </div>" +
 
     '  <div class="produto__info">' +
@@ -213,11 +245,118 @@
 
   atualizarWhatsapp();
 
-  /* Zoom da imagem ao passar o rato (só em ecrãs com rato) */
+  /* ---------- Galeria: deslizar, setas, miniaturas, teclado ---------- */
   var caixaImagem = document.getElementById("imagem-produto");
+  var pista = document.getElementById("galeria-pista");
+
+  function fotoAtual(el) {
+    return el.clientWidth ? Math.round(el.scrollLeft / el.clientWidth) : 0;
+  }
+  function irPara(el, i, suave) {
+    var total = el.children.length;
+    i = Math.max(0, Math.min(total - 1, i));
+    el.scrollTo({ left: i * el.clientWidth, behavior: suave === false ? "auto" : "smooth" });
+  }
+  function marcarAtual() {
+    var i = fotoAtual(pista);
+    var contador = document.getElementById("galeria-contador");
+    if (contador) contador.textContent = (i + 1) + " / " + fotos.length;
+    document.querySelectorAll(".galeria__miniatura").forEach(function (m, k) {
+      m.classList.toggle("ativa", k === i);
+      m.setAttribute("aria-selected", String(k === i));
+    });
+    var ant = caixaImagem.querySelector(".galeria__seta--ant");
+    var seg = caixaImagem.querySelector(".galeria__seta--seg");
+    if (ant) ant.disabled = i === 0;
+    if (seg) seg.disabled = i === fotos.length - 1;
+  }
+  var pedidoMarcar = null;
+  pista.addEventListener("scroll", function () {
+    if (pedidoMarcar) return;
+    pedidoMarcar = requestAnimationFrame(function () { pedidoMarcar = null; marcarAtual(); });
+  }, { passive: true });
+  pista.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowLeft" || ev.key === "ArrowRight") {
+      ev.preventDefault();
+      irPara(pista, fotoAtual(pista) + (ev.key === "ArrowRight" ? 1 : -1));
+    } else if (ev.key === "Enter") {
+      abrirEcraInteiro(fotoAtual(pista));
+    }
+  });
+  document.querySelector(".produto__media").addEventListener("click", function (ev) {
+    var seta = ev.target.closest("[data-galeria]");
+    var mini = ev.target.closest("[data-ir]");
+    if (seta) irPara(pista, fotoAtual(pista) + Number(seta.getAttribute("data-galeria")));
+    else if (mini) irPara(pista, Number(mini.getAttribute("data-ir")));
+    else if (ev.target.closest("[data-ampliar]") || ev.target.closest(".galeria__slide")) abrirEcraInteiro(fotoAtual(pista));
+  });
+  marcarAtual();
+
+  /* ---------- Ecrã inteiro ---------- */
+  function abrirEcraInteiro(inicio) {
+    if (!fotos.length) return;
+    var antes = document.activeElement;
+    var ecra = document.createElement("div");
+    ecra.className = "galeria-ecra";
+    ecra.setAttribute("role", "dialog");
+    ecra.setAttribute("aria-modal", "true");
+    ecra.setAttribute("aria-label", "Fotos de " + p.nome);
+    ecra.innerHTML =
+      '<div class="galeria-ecra__pista">' + fotos.map(function (url, i) {
+        return '<div class="galeria-ecra__slide"><img' + RJS.atributosImagem(url, "100vw") + ' alt="' + e(p.nome) + " — foto " + (i + 1) + '" decoding="async"></div>';
+      }).join("") + "</div>" +
+      '<button type="button" class="galeria-ecra__fechar" data-fechar aria-label="Fechar">' +
+      '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+      (fotos.length > 1
+        ? '<button type="button" class="galeria__seta galeria__seta--ant" data-passo="-1" aria-label="Foto anterior">' + SETA(-1) + "</button>" +
+          '<button type="button" class="galeria__seta galeria__seta--seg" data-passo="1" aria-label="Foto seguinte">' + SETA(1) + "</button>" +
+          '<span class="galeria__contador galeria-ecra__contador"></span>'
+        : "");
+    document.body.appendChild(ecra);
+    document.body.classList.add("sem-rolar");
+    var pistaEcra = ecra.querySelector(".galeria-ecra__pista");
+    var contadorEcra = ecra.querySelector(".galeria-ecra__contador");
+    function marcarEcra() {
+      if (contadorEcra) contadorEcra.textContent = (fotoAtual(pistaEcra) + 1) + " / " + fotos.length;
+    }
+    pistaEcra.addEventListener("scroll", marcarEcra, { passive: true });
+    irPara(pistaEcra, inicio, false);
+    marcarEcra();
+
+    function fechar() {
+      irPara(pista, fotoAtual(pistaEcra), false);
+      document.removeEventListener("keydown", teclas);
+      document.body.classList.remove("sem-rolar");
+      ecra.remove();
+      if (antes && antes.focus) antes.focus({ preventScroll: true });
+    }
+    function teclas(ev) {
+      if (ev.key === "Escape") fechar();
+      else if (ev.key === "ArrowLeft") irPara(pistaEcra, fotoAtual(pistaEcra) - 1);
+      else if (ev.key === "ArrowRight") irPara(pistaEcra, fotoAtual(pistaEcra) + 1);
+      else if (ev.key === "Tab") {
+        // o foco fica dentro do ecrã inteiro
+        var botoes = ecra.querySelectorAll("button");
+        var primeiro = botoes[0], ultimo = botoes[botoes.length - 1];
+        if (ev.shiftKey && document.activeElement === primeiro) { ev.preventDefault(); ultimo.focus(); }
+        else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primeiro.focus(); }
+      }
+    }
+    document.addEventListener("keydown", teclas);
+    ecra.addEventListener("click", function (ev) {
+      var passo = ev.target.closest("[data-passo]");
+      if (passo) irPara(pistaEcra, fotoAtual(pistaEcra) + Number(passo.getAttribute("data-passo")));
+      else if (ev.target.closest("[data-fechar]") || !ev.target.closest("img")) fechar();
+    });
+    ecra.querySelector("[data-fechar]").focus();
+  }
+
+  /* Zoom da foto visível ao passar o rato (só em ecrãs com rato) */
   if (window.matchMedia("(hover: hover) and (min-width: 901px)").matches) {
     caixaImagem.addEventListener("mousemove", function (ev) {
-      var img = caixaImagem.querySelector("img");
+      if (ev.target.closest("button")) return caixaImagem.classList.remove("zoom");
+      var slide = pista.children[fotoAtual(pista)];
+      var img = slide && slide.querySelector("img");
       if (!img) return;
       var r = caixaImagem.getBoundingClientRect();
       img.style.transformOrigin = ((ev.clientX - r.left) / r.width) * 100 + "% " + ((ev.clientY - r.top) / r.height) * 100 + "%";

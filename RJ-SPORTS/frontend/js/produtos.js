@@ -365,6 +365,13 @@ RJS.produtosBase = RJS.produtos.slice();
 RJS.categoriasBase = RJS.categorias.slice();
 RJS.modoApi = !!(window.RJS_DADOS && Array.isArray(window.RJS_DADOS.produtos));
 
+/* Galeria: cada produto tem a lista "imagens" (a primeira é a principal).
+   Produtos antigos só tinham "imagem": passam a ter uma lista de uma foto. */
+RJS.produtos.forEach(function (p) {
+  if (!Array.isArray(p.imagens) || !p.imagens.length) p.imagens = p.imagem ? [p.imagem] : [];
+  if (!p.imagem && p.imagens.length) p.imagem = p.imagens[0];
+});
+
 /* O modo sem servidor (dados só no navegador) só existe para ver o
    design neste computador. Num site público, se o servidor falhar,
    a loja avisa em vez de "registar" encomendas só no navegador. */

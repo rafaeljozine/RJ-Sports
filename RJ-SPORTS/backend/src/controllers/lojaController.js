@@ -11,13 +11,19 @@ const lojaService = require("../services/lojaService");
 // 1 minuto e, depois disso, entrega a cópia guardada enquanto busca a
 // nova em segundo plano. Uma alteração no painel aparece na loja em ~1 min.
 // (Os preços das encomendas são sempre recalculados no servidor.)
-const CACHE_CATALOGO = "public, max-age=0, s-maxage=60, stale-while-revalidate=86400";
+// A cache rápida é SÓ da rede do Vercel (Vercel-CDN-Cache-Control): o
+// navegador confirma sempre se há versão nova ("no-cache"), para nunca
+// mostrar um catálogo antigo a quem volta à loja.
+const CACHE_CATALOGO = "no-cache";
+const CACHE_CATALOGO_CDN = "max-age=60, stale-while-revalidate=86400";
 
 exports.catalogoScript = assincrono(async (req, res) => {
+  res.set("Vercel-CDN-Cache-Control", CACHE_CATALOGO_CDN);
   enviarScript(res, { RJS_DADOS: await lojaService.catalogoPublico() }, CACHE_CATALOGO);
 });
 
 exports.catalogo = assincrono(async (req, res) => {
+  res.set("Vercel-CDN-Cache-Control", CACHE_CATALOGO_CDN);
   res.set("Cache-Control", CACHE_CATALOGO);
   res.json(await lojaService.catalogoPublico());
 });

@@ -24,6 +24,7 @@ function produtoParaApi(p, { publico = false } = {}) {
     stock: p.stock,
     fornecedorId: p.fornecedorId || "",
     imagem: p.imagem || "",
+    imagens: fotosDe(p),
     tamanhos: lista(p.tamanhos),
     publico: lista(p.publico),
     idades: lista(p.idades),
@@ -42,7 +43,16 @@ function produtoParaApi(p, { publico = false } = {}) {
   return r;
 }
 
+/** Lista de fotos do produto (as antigas só tinham "imagem") */
+function fotosDe(p) {
+  const fotos = lista(p.imagens).filter(Boolean);
+  return fotos.length ? fotos : p.imagem ? [p.imagem] : [];
+}
+
 function produtoParaBd(d) {
+  // a primeira foto da lista é a principal; aceita também só "imagem"
+  const imagens = (Array.isArray(d.imagens) ? d.imagens : []).filter(Boolean);
+  if (!imagens.length && d.imagem) imagens.push(d.imagem);
   return {
     sku: d.sku || null,
     nome: d.nome,
@@ -53,7 +63,8 @@ function produtoParaBd(d) {
     custo: d.custo == null ? null : d.custo,
     stock: d.stock || 0,
     fornecedorId: d.fornecedorId || null,
-    imagem: d.imagem || null,
+    imagem: imagens[0] || null,
+    imagens: JSON.stringify(imagens),
     tamanhos: JSON.stringify(d.tamanhos || []),
     publico: JSON.stringify(d.publico || []),
     idades: JSON.stringify(d.idades || []),

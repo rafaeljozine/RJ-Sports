@@ -176,7 +176,9 @@
     }
     var p = produto || { ativo: true, publico: [], idades: [], tamanhos: [], stock: 0 };
     var tamanhos = (p.tamanhos || []).slice();
-    var imagem = p.imagem || "";
+    var MAX_FOTOS = 8;
+    var fotos = (p.imagens && p.imagens.length ? p.imagens : (p.imagem ? [p.imagem] : [])).slice();
+    var aEnviar = 0;
 
     var PRESETS = {
       "Roupa (XS–XXL)": ["XS", "S", "M", "L", "XL", "XXL"],
@@ -239,13 +241,14 @@
       interruptor("novo", "Novidade", p.novo, "Mostra a etiqueta “Novo”") +
       "</div></section>" +
 
-      '<section class="cartao"><div class="cartao__topo"><h2>Imagem</h2></div><div class="cartao__corpo">' +
-      '<div class="imagem-produto"><div class="imagem-produto__previa" id="previa">Sem imagem</div><div class="grelha-admin" style="gap:10px">' +
-      '<label class="btn-adm" style="cursor:pointer">' + ic.carregar + ' Carregar foto<input type="file" accept="image/*" id="f-ficheiro" hidden></label>' +
-      '<div class="campo"><label for="f-imagem">ou endereço (URL)</label><input id="f-imagem" value="' + e(/^data:/.test(imagem) ? "" : imagem) + '" placeholder="https://…"></div>' +
-      '<button type="button" class="btn-adm btn-adm--perigo" data-remover-imagem>Remover imagem</button>' +
-      "</div></div>" +
-      '<p class="campo__ajuda" style="margin:12px 0 0">A foto carregada é reduzida para no máximo 1000 px e guardada neste navegador.</p>' +
+      '<section class="cartao"><div class="cartao__topo"><h2>Fotos</h2><span class="galeria-admin__contador" id="contador-fotos"></span></div><div class="cartao__corpo">' +
+      '<div class="galeria-admin" id="galeria"></div>' +
+      '<div class="grelha-admin" style="gap:10px;margin-top:14px">' +
+      '<label class="btn-adm" style="cursor:pointer;justify-content:center" id="botao-fotos">' + ic.carregar + ' Adicionar fotos<input type="file" accept="image/jpeg,image/png,image/webp" id="f-ficheiro" multiple hidden></label>' +
+      '<div class="campo"><label for="f-imagem">ou endereço de uma foto (URL)</label><div class="galeria-admin__url"><input id="f-imagem" placeholder="https://…">' +
+      '<button type="button" class="btn-adm" data-juntar-url>Adicionar</button></div></div>' +
+      "</div>" +
+      '<p class="campo__ajuda" style="margin:12px 0 0">A <strong>primeira</strong> foto é a principal (aparece na loja). Use as setas para mudar a ordem. Até ' + MAX_FOTOS + ' fotos; cada uma é reduzida antes de ser enviada.</p>' +
       "</div></section>" +
 
       '<section class="cartao"><div class="cartao__topo"><h2>Para quem</h2></div><div class="cartao__corpo grelha-admin" style="gap:14px">' +
@@ -322,62 +325,125 @@
       }
     });
 
-    /* --- imagem --- */
-    function desenharImagem() {
-      var previa = document.getElementById("previa");
-      previa.innerHTML = imagem ? '<img src="' + e(RJSA.img(imagem)) + '" alt="" data-falha="remover">' : "Sem imagem";
+    /* --- fotos (galeria) --- */
+    function desenharFotos() {
+      var galeria = document.getElementById("galeria");
+      var html = fotos.map(function (url, i) {
+        return '<div class="galeria-admin__foto">' +
+          '<img src="' + e(RJSA.img(url)) + '" alt="Foto ' + (i + 1) + '" data-falha="esconder">' +
+          (i === 0 ? '<span class="galeria-admin__principal">Principal</span>' : "") +
+          '<div class="galeria-admin__acoes">' +
+          '<button type="button" data-mover="' + i + '" data-passo="-1" aria-label="Mover a foto ' + (i + 1) + ' para trás"' + (i === 0 ? " disabled" : "") + ">‹</button>" +
+          (i > 0 ? '<button type="button" data-principal="' + i + '" aria-label="Tornar a foto ' + (i + 1) + ' principal" title="Tornar principal">★</button>' : "") +
+          '<button type="button" data-mover="' + i + '" data-passo="1" aria-label="Mover a foto ' + (i + 1) + ' para a frente"' + (i === fotos.length - 1 ? " disabled" : "") + ">›</button>" +
+          '<button type="button" data-tirar-foto="' + i + '" aria-label="Remover a foto ' + (i + 1) + '" title="Remover">×</button>' +
+          "</div></div>";
+      }).join("");
+      for (var k = 0; k < aEnviar; k++) html += '<div class="galeria-admin__foto galeria-admin__foto--a-enviar">A enviar…</div>';
+      if (!fotos.length && !aEnviar) html = '<div class="galeria-admin__vazio">Ainda sem fotos</div>';
+      galeria.innerHTML = html;
+      document.getElementById("contador-fotos").textContent = fotos.length + " / " + MAX_FOTOS;
+      document.getElementById("botao-fotos").classList.toggle("desativado", fotos.length + aEnviar >= MAX_FOTOS);
     }
-    document.getElementById("f-imagem").addEventListener("change", function (ev) {
-      imagem = ev.target.value.trim();
-      desenharImagem();
-    });
-    document.getElementById("f-ficheiro").addEventListener("change", function (ev) {
-      var ficheiro = ev.target.files[0];
-      if (!ficheiro) return;
-      var leitor = new FileReader();
-      leitor.onload = function () {
-        var img = new Image();
-        img.onload = function () {
-          var escala = Math.min(1, 1000 / Math.max(img.width, img.height));
-          var tela = document.createElement("canvas");
-          tela.width = Math.round(img.width * escala);
-          tela.height = Math.round(img.height * escala);
-          tela.getContext("2d").drawImage(img, 0, 0, tela.width, tela.height);
-          document.getElementById("f-imagem").value = "";
 
-          if (!RJSA.modoApi) {
-            // sem servidor: a foto fica guardada no próprio produto (neste navegador)
-            imagem = tela.toDataURL("image/jpeg", 0.82);
-            desenharImagem();
-            RJSA.aviso("Foto carregada. Não se esqueça de guardar.");
-            return;
-          }
+    function lugaresLivres() {
+      return MAX_FOTOS - fotos.length - aEnviar;
+    }
 
-          // com servidor: a foto é enviada e fica em /uploads
-          RJSA.aviso("A enviar a foto…");
-          tela.toBlob(function (blob) {
-            var dados = new FormData();
-            dados.append("foto", blob, "foto.jpg");
-            fetch("/api/admin/uploads", { method: "POST", body: dados, credentials: "same-origin" })
-              .then(function (r) {
-                return r.json().then(function (j) {
-                  if (!r.ok) throw new Error(j.erro || "Falhou o envio.");
-                  return j;
-                });
-              })
-              .then(function (j) {
-                imagem = j.url;
-                desenharImagem();
-                RJSA.aviso("Foto enviada. Não se esqueça de guardar.");
-              })
-              .catch(function (erro) {
-                RJSA.aviso("Não foi possível enviar a foto: " + erro.message, "erro");
-              });
-          }, "image/jpeg", 0.85);
+    /** Reduz a foto no navegador e devolve uma Promise com o canvas */
+    function reduzir(ficheiro, lado) {
+      return new Promise(function (resolver, rejeitar) {
+        var leitor = new FileReader();
+        leitor.onerror = function () { rejeitar(new Error("Não foi possível ler o ficheiro.")); };
+        leitor.onload = function () {
+          var img = new Image();
+          img.onerror = function () { rejeitar(new Error("O ficheiro não é uma imagem válida.")); };
+          img.onload = function () {
+            var escala = Math.min(1, lado / Math.max(img.width, img.height));
+            var tela = document.createElement("canvas");
+            tela.width = Math.round(img.width * escala);
+            tela.height = Math.round(img.height * escala);
+            tela.getContext("2d").drawImage(img, 0, 0, tela.width, tela.height);
+            resolver(tela);
+          };
+          img.src = leitor.result;
         };
-        img.src = leitor.result;
-      };
-      leitor.readAsDataURL(ficheiro);
+        leitor.readAsDataURL(ficheiro);
+      });
+    }
+
+    function enviarFoto(ficheiro) {
+      if (!RJSA.modoApi) {
+        // demonstração sem servidor: fica no próprio produto (neste navegador), mais pequena
+        return reduzir(ficheiro, 900).then(function (tela) { return tela.toDataURL("image/jpeg", 0.78); });
+      }
+      // com servidor: 1600 px chega para o zoom da página do produto
+      return reduzir(ficheiro, 1600).then(function (tela) {
+        return new Promise(function (resolver) { tela.toBlob(resolver, "image/jpeg", 0.85); });
+      }).then(function (blob) {
+        var dados = new FormData();
+        dados.append("foto", blob, "foto.jpg");
+        return fetch("/api/admin/uploads", { method: "POST", body: dados, credentials: "same-origin" });
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          if (!r.ok) throw new Error(j.erro || "Falhou o envio.");
+          return j.url;
+        });
+      });
+    }
+
+    document.getElementById("f-ficheiro").addEventListener("change", function (ev) {
+      var lista = Array.prototype.slice.call(ev.target.files || []);
+      ev.target.value = "";
+      if (!lista.length) return;
+      var livres = lugaresLivres();
+      if (lista.length > livres) {
+        RJSA.aviso(livres > 0 ? "Só cabem mais " + livres + " foto(s). As restantes ficaram de fora." : "Já tem " + MAX_FOTOS + " fotos. Remova alguma primeiro.", "erro");
+        lista = lista.slice(0, Math.max(0, livres));
+      }
+      if (!lista.length) return;
+      aEnviar += lista.length;
+      desenharFotos();
+      var falhas = 0;
+      // uma de cada vez, para manter a ordem escolhida
+      lista.reduce(function (fila, ficheiro) {
+        return fila.then(function () {
+          return enviarFoto(ficheiro).then(function (url) {
+            fotos.push(url);
+          }).catch(function (erro) {
+            falhas++;
+            RJSA.aviso("Uma foto não foi enviada: " + erro.message, "erro");
+          }).then(function () {
+            aEnviar--;
+            desenharFotos();
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        if (lista.length > falhas) RJSA.aviso((lista.length - falhas) + " foto(s) adicionada(s). Não se esqueça de guardar.");
+      });
+    });
+
+    function juntarUrl() {
+      var campo = document.getElementById("f-imagem");
+      var url = campo.value.trim();
+      if (!url) return;
+      if (!/^https:\/\//.test(url)) {
+        RJSA.aviso("Use um endereço que comece por https://", "erro");
+        return;
+      }
+      if (lugaresLivres() <= 0) {
+        RJSA.aviso("Já tem " + MAX_FOTOS + " fotos. Remova alguma primeiro.", "erro");
+        return;
+      }
+      fotos.push(url);
+      campo.value = "";
+      desenharFotos();
+    }
+    document.getElementById("f-imagem").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        juntarUrl();
+      }
     });
 
     /* --- idades só para criança --- */
@@ -400,11 +466,26 @@
         tamanhos = PRESETS[pr.getAttribute("data-preset")].slice();
         desenharTamanhos();
       }
-      if (ev.target.closest("[data-remover-imagem]")) {
-        imagem = "";
-        document.getElementById("f-imagem").value = "";
-        desenharImagem();
+      var mover = ev.target.closest("[data-mover]");
+      if (mover) {
+        var de = Number(mover.getAttribute("data-mover"));
+        var para = de + Number(mover.getAttribute("data-passo"));
+        if (para >= 0 && para < fotos.length) {
+          fotos.splice(para, 0, fotos.splice(de, 1)[0]);
+          desenharFotos();
+        }
       }
+      var principal = ev.target.closest("[data-principal]");
+      if (principal) {
+        fotos.unshift(fotos.splice(Number(principal.getAttribute("data-principal")), 1)[0]);
+        desenharFotos();
+      }
+      var tirar = ev.target.closest("[data-tirar-foto]");
+      if (tirar) {
+        fotos.splice(Number(tirar.getAttribute("data-tirar-foto")), 1);
+        desenharFotos();
+      }
+      if (ev.target.closest("[data-juntar-url]")) juntarUrl();
       if (ev.target.closest("[data-apagar]")) {
         RJSA.confirmar({ titulo: "Apagar produto", texto: "Apagar \"" + p.nome + "\"? Esta ação não pode ser desfeita.", botao: "Apagar", perigo: true })
           .then(function (sim) {
@@ -422,6 +503,10 @@
     /* --- guardar --- */
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
+      if (aEnviar) {
+        RJSA.aviso("Aguarde: ainda há fotos a ser enviadas.", "erro");
+        return;
+      }
       var marcados = function (nome) {
         return Array.prototype.map.call(form.querySelectorAll('input[name="' + nome + '"]:checked'), function (i) { return i.value; });
       };
@@ -457,7 +542,8 @@
         tamanhos: tamanhos.slice(),
         publico: publico,
         idades: publico.indexOf("crianca") > -1 ? marcados("idades") : [],
-        imagem: imagem,
+        imagem: fotos[0] || "",
+        imagens: fotos.slice(),
         ativo: form.ativo.checked,
         destaque: form.destaque.checked,
         novo: form.novo.checked
@@ -482,7 +568,7 @@
     });
 
     desenharTamanhos();
-    desenharImagem();
+    desenharFotos();
     atualizarMargem();
     atualizarIdades();
   }

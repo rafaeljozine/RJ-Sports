@@ -994,6 +994,120 @@ body.admin {
   object-fit: cover;
 }
 
+/* ---------- Galeria de fotos do produto ---------- */
+.galeria-admin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 10px;
+}
+
+.galeria-admin__foto,
+.galeria-admin__vazio {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border: 1px solid var(--admin-borda);
+  border-radius: 8px;
+  background: #f3f4f6;
+}
+
+.galeria-admin__foto:first-child {
+  border: 2px solid var(--cor-destaque);
+}
+
+.galeria-admin__foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.galeria-admin__foto--a-enviar,
+.galeria-admin__vazio {
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  color: var(--admin-texto-suave);
+  font-size: 0.75rem;
+}
+
+.galeria-admin__vazio {
+  grid-column: 1 / -1;
+  aspect-ratio: auto;
+  min-height: 110px;
+}
+
+.galeria-admin__principal {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--cor-destaque);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.galeria-admin__acoes {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+}
+
+.galeria-admin__acoes button {
+  flex: 1;
+  min-height: 28px;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(17, 17, 17, 0.78);
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.galeria-admin__acoes button:hover:not(:disabled) {
+  background: var(--cor-destaque);
+}
+
+.galeria-admin__acoes button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.galeria-admin__acoes [data-tirar-foto]:hover {
+  background: #d0021b !important;
+}
+
+.galeria-admin__contador {
+  margin-left: auto;
+  color: var(--admin-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.galeria-admin__url {
+  display: flex;
+  gap: 8px;
+}
+
+.galeria-admin__url input {
+  flex: 1;
+  min-width: 0;
+}
+
+#botao-fotos.desativado {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
 .margem {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
