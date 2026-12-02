@@ -723,6 +723,32 @@ body.admin {
 .estado--cancelada { --cor: var(--estado-cancelada); }
 .estado--ativo { --cor: var(--estado-entregue); }
 .estado--inativo { --cor: var(--estado-recebida); }
+
+/* Visível / Oculto (e outros sim/não): ícone em vez da bolinha,
+   etiqueta com contorno em vez de fundo cheio */
+.estado--ativo,
+.estado--inativo {
+  padding: 3px 10px 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--cor) 35%, #fff);
+  background: #fff;
+}
+
+.estado--ativo::before,
+.estado--inativo::before {
+  width: 14px;
+  height: 14px;
+  border-radius: 0;
+  -webkit-mask: var(--icone) center / contain no-repeat;
+  mask: var(--icone) center / contain no-repeat;
+}
+
+.estado--ativo {
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E");
+}
+
+.estado--inativo {
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E");
+}
 .estado--aviso { --cor: var(--estado-enviada); }
 
 .stock-baixo {

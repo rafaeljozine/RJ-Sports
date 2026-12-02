@@ -73,17 +73,14 @@ window.RJSA = window.RJSA || {};
     var rnd = aleatorio(20261126);
     var escolher = function (lista) { return lista[Math.floor(rnd() * lista.length)]; };
 
-    var fornecedores = [
-      { id: "forn-1", nome: "Fornecedor Maputo (exemplo)", contacto: "Responsável comercial", telefone: "", email: "", cidade: "Maputo", prazo: "1–2 dias", notas: "Dados de exemplo — substitua pelo fornecedor real.", exemplo: true },
-      { id: "forn-2", nome: "Fornecedor Internacional (exemplo)", contacto: "Loja online", telefone: "", email: "", cidade: "Joanesburgo", prazo: "5–7 dias", notas: "Dados de exemplo — substitua pelo fornecedor real.", exemplo: true }
-    ];
+    var fornecedores = []; // sem fornecedores de exemplo: registe os seus em Fornecedores
 
     var produtos = (RJS.produtosBase || RJS.produtos).map(function (p, i) {
       return Object.assign({}, p, {
         sku: "RJS-" + String(i + 1).padStart(3, "0"),
         custo: Math.round((p.preco * 0.55) / 10) * 10,
         stock: [12, 8, 15, 20, 3, 6, 25, 30, 10, 7, 9, 2, 5][i % 13],
-        fornecedorId: i % 3 === 2 ? "forn-2" : "forn-1",
+        fornecedorId: "",
         ativo: true
       });
     });
@@ -285,6 +282,13 @@ window.RJSA = window.RJSA || {};
       }
       if (!db || !db.versao) {
         db = semear();
+        RJSA.db.guardar();
+      }
+      // tira os fornecedores de exemplo de demonstrações antigas
+      var exemplos = (db.fornecedores || []).filter(function (f) { return f.exemplo; }).map(function (f) { return f.id; });
+      if (exemplos.length) {
+        db.fornecedores = db.fornecedores.filter(function (f) { return !f.exemplo; });
+        db.produtos.forEach(function (p) { if (exemplos.indexOf(p.fornecedorId) > -1) p.fornecedorId = ""; });
         RJSA.db.guardar();
       }
       importarEncomendasLoja();
