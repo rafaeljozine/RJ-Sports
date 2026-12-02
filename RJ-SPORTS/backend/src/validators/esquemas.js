@@ -76,7 +76,8 @@ const produto = z.object({
   imagem: z.string().max(3000000).optional().nullable(),
   // até 8 fotos por produto (a primeira é a principal)
   imagens: z.array(z.string().min(1).max(3000000)).max(8, "No máximo 8 fotos por produto.").optional(),
-  tamanhos: z.array(texto(10)).max(40).optional(),
+  // até 60 tamanhos (ex.: calçado do 5 ao 50 são 46 números)
+  tamanhos: z.array(texto(10)).max(60).optional(),
   publico: z.array(z.enum(["homem", "mulher", "crianca"])).optional(),
   idades: z.array(texto(10)).max(10).optional(),
   destaque: z.boolean().optional(),

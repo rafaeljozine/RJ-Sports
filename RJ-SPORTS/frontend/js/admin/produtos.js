@@ -225,7 +225,17 @@
       '<div class="etiquetas-input" id="etiquetas"><input id="f-tamanho" placeholder="Escreva e carregue Enter (vazio = sem tamanho)"></div>' +
       '<div class="opcoes-chips" style="margin-top:8px">' + Object.keys(PRESETS).map(function (k) {
         return '<button type="button" class="btn-adm" data-preset="' + e(k) + '" style="min-height:30px;font-size:.75rem">' + e(k) + "</button>";
-      }).join("") + "</div></div>" +
+      }).join("") + "</div>" +
+      // números de calçado: qualquer intervalo entre 5 e 50
+      '<div class="intervalo-calcado">' +
+      '<span>Números de calçado: de</span>' +
+      '<input type="number" id="calcado-de" min="5" max="50" step="1" value="38" aria-label="Primeiro número">' +
+      "<span>a</span>" +
+      '<input type="number" id="calcado-ate" min="5" max="50" step="1" value="44" aria-label="Último número">' +
+      '<button type="button" class="btn-adm" data-intervalo-calcado style="min-height:30px;font-size:.75rem">Pôr estes números</button>' +
+      "</div>" +
+      '<span class="campo__ajuda">Pode também escrever cada número à mão (ex.: 38, 38.5, 39). Números de calçado entre 5 e 50.</span>' +
+      "</div>" +
       '<div class="campo"><label for="f-stock">Stock disponível</label><input id="f-stock" name="stock" type="number" min="0" step="1" value="' + (p.stock == null ? "" : p.stock) + '"><span class="campo__ajuda">Em dropshipping, a quantidade que o fornecedor tem.</span></div>' +
       '<div class="campo"><label for="f-fornecedor">Fornecedor</label><select id="f-fornecedor" name="fornecedorId"><option value="">Sem fornecedor</option>' +
       db.fornecedores.map(function (f) { return '<option value="' + e(f.id) + '"' + (f.id === p.fornecedorId ? " selected" : "") + ">" + e(f.nome) + "</option>"; }).join("") +
@@ -465,6 +475,19 @@
       if (pr) {
         tamanhos = PRESETS[pr.getAttribute("data-preset")].slice();
         desenharTamanhos();
+      }
+      if (ev.target.closest("[data-intervalo-calcado]")) {
+        var de = Math.round(Number(document.getElementById("calcado-de").value));
+        var ate = Math.round(Number(document.getElementById("calcado-ate").value));
+        if (!(de >= 5 && de <= 50 && ate >= 5 && ate <= 50)) {
+          RJSA.aviso("Escolha números de calçado entre 5 e 50.", "erro");
+          return;
+        }
+        if (de > ate) { var troca = de; de = ate; ate = troca; }
+        tamanhos = [];
+        for (var n = de; n <= ate; n++) tamanhos.push(String(n));
+        desenharTamanhos();
+        RJSA.aviso("Tamanhos do " + de + " ao " + ate + " (" + tamanhos.length + " números).");
       }
       var mover = ev.target.closest("[data-mover]");
       if (mover) {

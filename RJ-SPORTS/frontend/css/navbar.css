@@ -153,6 +153,7 @@
 
 .pesquisa input {
   flex: 1;
+  min-width: 0; /* deixa o campo encolher no telemóvel */
   min-height: 52px;
   padding: 0 16px;
   border: 1px solid var(--cor-borda);
@@ -163,6 +164,136 @@
 .pesquisa input:focus {
   outline: none;
   border-color: var(--cor-escuro);
+}
+
+@media (max-width: 600px) {
+  .pesquisa form .btn {
+    padding: 0 14px;
+    letter-spacing: 0.06em;
+  }
+}
+
+/* sugestões enquanto escreve */
+.sugestoes {
+  margin-top: 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: #fff;
+  overflow: hidden;
+}
+
+.sugestao {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--cor-borda);
+  transition: background var(--transicao);
+}
+
+.sugestao:hover,
+.sugestao:focus-visible {
+  background: var(--cor-fundo-alt);
+  outline: none;
+}
+
+.sugestao__foto {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
+}
+
+.sugestao__foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sugestao__nome {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sugestao__preco {
+  font-size: 0.875rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.sugestoes__vazio {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--cor-texto-suave);
+  font-size: 0.9375rem;
+}
+
+.sugestoes__relacionadas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cor-borda);
+  font-size: 0.8125rem;
+}
+
+.sugestoes__relacionadas span {
+  color: var(--cor-texto-suave);
+}
+
+.sugestoes__relacionadas a,
+.pesquisas-relacionadas__item {
+  padding: 5px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: border-color var(--transicao), color var(--transicao);
+}
+
+.sugestoes__relacionadas a:hover,
+.pesquisas-relacionadas__item:hover {
+  border-color: var(--cor-destaque);
+  color: var(--cor-destaque);
+}
+
+.sugestoes__todos {
+  display: block;
+  padding: 12px 16px;
+  color: var(--cor-destaque);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.sugestoes__todos:hover {
+  background: var(--cor-fundo-alt);
+}
+
+/* pesquisas relacionadas (página da loja) */
+.pesquisas-relacionadas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.pesquisas-relacionadas[hidden] {
+  display: none;
+}
+
+.pesquisas-relacionadas__rotulo {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
 }
 
 /* ---------- Painéis laterais (menu móvel e carrinho) ---------- */

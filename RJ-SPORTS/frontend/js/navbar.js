@@ -17,7 +17,7 @@
     { href: "loja.html", texto: "Loja" },
     { href: "categoria.html", texto: "Categorias" },
     { href: "acompanhar.html", texto: "Acompanhar" },
-    { href: "contactos.html", texto: "Contactos" }
+    { href: "contactos.html", texto: "Contacte-nos" }
   ];
 
   var MENSAGENS_ANUNCIO = [
@@ -69,6 +69,7 @@
       '        <input id="campo-pesquisa" name="q" type="search" placeholder="O que procura? Ex.: chuteiras" autocomplete="off">' +
       '        <button class="btn" type="submit">Pesquisar</button>' +
       "      </form>" +
+      '      <div class="sugestoes" id="sugestoes" role="listbox" aria-label="Sugestões" hidden></div>' +
       "    </div>" +
       "  </div>" +
       "</header>" +
@@ -169,6 +170,45 @@
     }, { passive: true });
 
     document.addEventListener("carrinho:atualizado", atualizarCarrinho);
+
+    /* Sugestões enquanto escreve (até 5 produtos + pesquisas relacionadas) */
+    var campo = document.getElementById("campo-pesquisa");
+    var sugestoes = document.getElementById("sugestoes");
+    var temporizador = null;
+    campo.setAttribute("aria-controls", "sugestoes");
+    campo.addEventListener("input", function () {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(mostrarSugestoes, 120);
+    });
+    function mostrarSugestoes() {
+      var termo = campo.value.trim();
+      if (termo.length < 2) {
+        sugestoes.hidden = true;
+        sugestoes.innerHTML = "";
+        return;
+      }
+      var e = RJS.escapar;
+      var achados = RJS.pesquisar(termo).slice(0, 5);
+      var relacionadas = RJS.pesquisasRelacionadas(termo).slice(0, 4);
+      var html = achados.map(function (p) {
+        return '<a class="sugestao" role="option" href="produto.html?id=' + encodeURIComponent(p.id) + '">' +
+          '<span class="sugestao__foto"><img' + RJS.atributosImagem(p.imagem, "48px") + ' alt="" loading="lazy" data-falha="remover"></span>' +
+          '<span class="sugestao__nome">' + e(p.nome) + "</span>" +
+          '<span class="sugestao__preco">' + RJS.formatarPreco(p.preco) + "</span></a>";
+      }).join("");
+      if (!achados.length) html = '<p class="sugestoes__vazio">Nenhum produto com “' + e(termo) + "”.</p>";
+      if (relacionadas.length) {
+        html += '<div class="sugestoes__relacionadas"><span>Experimente:</span>' + relacionadas.map(function (s) {
+          var texto = s === "tshirt" ? "t-shirt" : s;
+          return '<a href="loja.html?q=' + encodeURIComponent(texto) + '">' + e(texto) + "</a>";
+        }).join("") + "</div>";
+      }
+      if (achados.length) {
+        html += '<a class="sugestoes__todos" href="loja.html?q=' + encodeURIComponent(termo) + '">Ver todos os resultados</a>';
+      }
+      sugestoes.innerHTML = html;
+      sugestoes.hidden = false;
+    }
   }
 
   /* ---------- Conteúdo do carrinho lateral ---------- */

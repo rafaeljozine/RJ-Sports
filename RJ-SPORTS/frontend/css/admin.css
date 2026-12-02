@@ -994,6 +994,24 @@ body.admin {
   object-fit: cover;
 }
 
+/* intervalo de números de calçado (produto) */
+.intervalo-calcado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 6px;
+  font-size: 0.8125rem;
+}
+
+.intervalo-calcado input {
+  width: 72px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--admin-borda);
+  border-radius: 6px;
+}
+
 /* ---------- Galeria de fotos do produto ---------- */
 .galeria-admin {
   display: grid;

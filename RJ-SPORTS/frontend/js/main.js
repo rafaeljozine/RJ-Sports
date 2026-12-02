@@ -161,7 +161,7 @@
       '      <div><h3>Ajuda</h3><ul class="rodape__links">' +
       '        <li><a href="acompanhar.html">Acompanhar encomenda</a></li>' +
       '        <li><a href="sobre.html">Sobre nós</a></li>' +
-      '        <li><a href="contactos.html">Contactos</a></li>' +
+      '        <li><a href="contactos.html">Contacte-nos</a></li>' +
       "      </ul></div>" +
       '      <div><h3>Fale connosco</h3><ul class="rodape__links">' +
       '        <li><a href="https://wa.me/' + l.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a></li>' +

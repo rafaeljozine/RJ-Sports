@@ -108,13 +108,13 @@
 
   /* ---------- Filtrar e ordenar ---------- */
   function resultados() {
-    var termo = normalizar(estado.q);
+    // pesquisa com sinónimos, sem acentos e tolerante a erros (ver RJS.pontuarPesquisa)
+    var relevancia = {};
     var lista = RJS.produtos.filter(function (p) {
-      if (termo) {
-        var categoria = RJS.obterCategoria(p.categoria);
-        var publicos = (p.publico || []).map(function (id) { var x = RJS.obterPublico(id); return x ? x.nome : ""; }).join(" ");
-        var texto = normalizar(p.nome + " " + (p.descricao || "") + " " + (categoria ? categoria.nome : "") + " " + publicos);
-        if (texto.indexOf(termo) === -1) return false;
+      if (estado.q) {
+        var pontos = RJS.pontuarPesquisa(p, estado.q);
+        if (!pontos) return false;
+        relevancia[p.id] = pontos;
       }
       if (estado.categorias.length && estado.categorias.indexOf(p.categoria) === -1) return false;
       if (estado.publico && !produtoPara(p, estado.publico)) return false;
@@ -134,7 +134,10 @@
     });
 
     var ordenadores = {
-      destaque: function (a, b) { return (b.destaque ? 1 : 0) - (a.destaque ? 1 : 0); },
+      // com pesquisa, "Em destaque" mostra primeiro o que mais corresponde
+      destaque: function (a, b) {
+        return ((relevancia[b.id] || 0) - (relevancia[a.id] || 0)) || ((b.destaque ? 1 : 0) - (a.destaque ? 1 : 0));
+      },
       novidades: function (a, b) { return (b.novo ? 1 : 0) - (a.novo ? 1 : 0); },
       "preco-asc": function (a, b) { return a.preco - b.preco; },
       "preco-desc": function (a, b) { return b.preco - a.preco; },
@@ -180,6 +183,16 @@
     }
     document.getElementById("titulo-loja").textContent = titulo;
     document.title = titulo + " — RJ Sports";
+
+    var caixaRel = document.getElementById("pesquisas-relacionadas");
+    var relacionadas = estado.q ? RJS.pesquisasRelacionadas(estado.q) : [];
+    caixaRel.hidden = !relacionadas.length;
+    caixaRel.innerHTML = relacionadas.length
+      ? '<span class="pesquisas-relacionadas__rotulo">Pesquisas relacionadas:</span>' + relacionadas.map(function (s) {
+          var texto = s === "tshirt" ? "t-shirt" : s;
+          return '<a class="pesquisas-relacionadas__item" href="loja.html?q=' + encodeURIComponent(texto) + '">' + e(texto) + "</a>";
+        }).join("")
+      : "";
 
     document.getElementById("contagem").textContent = lista.length === 1 ? "1 produto" : lista.length + " produtos";
 

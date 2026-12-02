@@ -518,3 +518,154 @@ RJS.escapar = function (texto) {
 RJS.iniciais = function (nome) {
   return String(nome).split(/\s+/).slice(0, 2).map(function (p) { return p[0]; }).join("");
 };
+
+/* ==========================================================
+   PESQUISA
+   - sem acentos nem maiúsculas ("ténis" = "tenis");
+   - singular e plural ("chuteira" = "chuteiras", "calção" = "calções");
+   - sinónimos: "camisa" encontra camisola, camiseta, t-shirt, jersey…
+   - pequenos erros de escrita em palavras compridas ("chuteria");
+   - os resultados vêm ordenados por relevância (nome > categoria > descrição).
+   Para acrescentar sinónimos, junte palavras a um dos grupos abaixo
+   (ou crie um grupo novo) — uma palavra só, sem acentos e no singular.
+   ========================================================== */
+RJS.SINONIMOS = [
+  ["camisa", "camisola", "camiseta", "t-shirt", "tshirt", "jersey", "blusa", "equipamento", "polo"],
+  ["equipa", "team", "clube", "selecao", "equipamento", "kit"],
+  ["chuteira", "bota", "chuteirinha", "pitons"],
+  ["tenis", "sapatilha", "sapato", "calcado", "sneaker"],
+  ["calcao", "calcoes", "short", "bermuda"],
+  ["legging", "calca", "licra", "collant"],
+  ["top", "soutien", "sutia", "bra"],
+  ["casaco", "agasalho", "fato", "jaqueta", "hoodie", "sweat"],
+  ["bola", "ball"],
+  ["mochila", "saco", "bolsa", "mala"],
+  ["garrafa", "cantil", "squeeze", "termica", "agua"],
+  ["luva", "luvas"],
+  ["meia", "peuga", "meias"],
+  ["ginasio", "gym", "academia", "musculacao", "fitness", "treino"],
+  ["futebol", "soccer", "futsal"],
+  ["crianca", "infantil", "kids", "miudo", "junior", "menino", "menina"],
+  ["mulher", "feminino", "senhora", "women"],
+  ["homem", "masculino", "senhor", "men"]
+];
+
+var PALAVRAS_VAZIAS = ["de", "da", "do", "das", "dos", "para", "com", "e", "o", "a", "os", "as", "em", "um", "uma"];
+
+RJS.normalizarTexto = function (texto) {
+  return String(texto || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/\bt[\s-]+shirt/g, "tshirt")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+};
+
+/** "chuteiras" → "chuteira", "calcoes" → "calcao", "tenis" fica "tenis" */
+function singular(palavra) {
+  if (palavra.length <= 3) return palavra;
+  if (/oes$/.test(palavra) || /aes$/.test(palavra)) return palavra.slice(0, -3) + "ao";
+  if (/is$/.test(palavra)) return palavra; // ténis, lápis
+  if (/[^s]s$/.test(palavra)) return palavra.slice(0, -1);
+  return palavra;
+}
+
+/** Diferença entre duas palavras: 1 letra trocada, a mais, a menos, ou duas vizinhas trocadas */
+function quaseIgual(a, b) {
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    var d = [];
+    for (var k = 0; k < a.length; k++) if (a[k] !== b[k]) d.push(k);
+    if (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]) return true;
+  }
+  var i = 0, j = 0, dif = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++dif > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else { i++; j++; }
+  }
+  return dif + (a.length - i) + (b.length - j) <= 1;
+}
+
+/** Todas as formas de uma palavra da pesquisa (ela + sinónimos) */
+function formas(palavra) {
+  var base = singular(palavra);
+  var lista = [base];
+  RJS.SINONIMOS.forEach(function (grupo) {
+    var normal = grupo.map(function (g) { return singular(RJS.normalizarTexto(g)); });
+    if (normal.indexOf(base) > -1) {
+      normal.forEach(function (s) { if (lista.indexOf(s) === -1) lista.push(s); });
+    }
+  });
+  return lista;
+}
+
+/** Quão bem uma palavra (e os sinónimos) aparece num texto: 0 = não aparece */
+function encontrar(palavra, palavrasTexto) {
+  var lista = formas(palavra);
+  var melhor = 0;
+  palavrasTexto.forEach(function (pt) {
+    var p = singular(pt);
+    lista.forEach(function (f, k) {
+      var pontos = 0;
+      if (p === f) pontos = 3;                                    // palavra igual
+      else if (f.length >= 3 && p.indexOf(f) === 0) pontos = 2;       // começo de palavra
+      else if (f.length >= 5 && quaseIgual(p, f)) pontos = 1.5;    // pequeno erro de escrita
+      if (pontos && k > 0) pontos *= 0.8;                         // sinónimo vale um pouco menos
+      if (pontos > melhor) melhor = pontos;
+    });
+  });
+  return melhor;
+}
+
+/** Pontuação de um produto para a pesquisa (0 = não corresponde) */
+RJS.pontuarPesquisa = function (p, termo) {
+  var palavras = RJS.normalizarTexto(termo).split(" ").filter(function (x) {
+    return x && PALAVRAS_VAZIAS.indexOf(x) === -1;
+  });
+  if (!palavras.length) return 1;
+  var categoria = RJS.obterCategoria(p.categoria);
+  var publicos = (p.publico || []).map(function (id) { var x = RJS.obterPublico(id); return x ? x.nome : ""; }).join(" ");
+  var zonas = [
+    { peso: 3, palavras: RJS.normalizarTexto(p.nome).split(" ") },
+    { peso: 2, palavras: RJS.normalizarTexto((categoria ? categoria.nome : "") + " " + publicos).split(" ") },
+    { peso: 1, palavras: RJS.normalizarTexto((p.descricao || "") + " " + (p.sku || "")).split(" ") }
+  ];
+  var total = 0;
+  for (var i = 0; i < palavras.length; i++) {
+    var melhor = 0;
+    zonas.forEach(function (z) {
+      var v = encontrar(palavras[i], z.palavras) * z.peso;
+      if (v > melhor) melhor = v;
+    });
+    if (!melhor) return 0; // todas as palavras têm de aparecer (ou um sinónimo)
+    total += melhor;
+  }
+  return total;
+};
+
+/** Produtos que correspondem à pesquisa, do mais relevante para o menos */
+RJS.pesquisar = function (termo, lista) {
+  return (lista || RJS.produtos)
+    .map(function (p) { return { p: p, pontos: RJS.pontuarPesquisa(p, termo) }; })
+    .filter(function (x) { return x.pontos > 0; })
+    .sort(function (a, b) { return b.pontos - a.pontos || (b.p.destaque ? 1 : 0) - (a.p.destaque ? 1 : 0); })
+    .map(function (x) { return x.p; });
+};
+
+/** Outras pesquisas parecidas, para sugerir (ex.: camisa → camisola, camiseta) */
+RJS.pesquisasRelacionadas = function (termo) {
+  var palavras = RJS.normalizarTexto(termo).split(" ").filter(function (x) { return x && PALAVRAS_VAZIAS.indexOf(x) === -1; });
+  var sugestoes = [];
+  palavras.forEach(function (palavra) {
+    formas(palavra).slice(1).forEach(function (s) {
+      if (sugestoes.length < 6 && sugestoes.indexOf(s) === -1 && s !== singular(palavra)) sugestoes.push(s);
+    });
+  });
+  // e as categorias relacionadas com o que foi encontrado
+  RJS.pesquisar(termo).slice(0, 6).forEach(function (p) {
+    var c = RJS.obterCategoria(p.categoria);
+    var nome = c ? RJS.normalizarTexto(c.nome) : "";
+    if (nome && sugestoes.length < 8 && sugestoes.indexOf(nome) === -1 && palavras.indexOf(nome) === -1) sugestoes.push(nome);
+  });
+  return sugestoes;
+};

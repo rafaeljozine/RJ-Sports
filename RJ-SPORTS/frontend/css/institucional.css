@@ -151,7 +151,7 @@
 
 .cartao-contacto {
   display: grid;
-  grid-template-columns: 48px 1fr auto;
+  grid-template-columns: 40px 1fr auto;
   gap: 16px;
   align-items: center;
   padding: 18px 20px;
@@ -167,20 +167,27 @@ a.cartao-contacto:hover {
 .cartao-contacto__icone {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--cor-fundo-alt);
+  width: 40px;
+  height: 40px;
   color: var(--cor-destaque);
 }
 
+/* ícone sem fundo, a ocupar o espaço todo */
 .cartao-contacto__icone svg {
-  width: 22px;
-  height: 22px;
+  width: 36px;
+  height: 36px;
 }
 
 .cartao-contacto__icone--whatsapp {
   color: #25d366;
+}
+
+.cartao-contacto__icone--instagram {
+  color: #d62976;
+}
+
+.cartao-contacto__icone--facebook {
+  color: #1877f2;
 }
 
 .cartao-contacto strong {

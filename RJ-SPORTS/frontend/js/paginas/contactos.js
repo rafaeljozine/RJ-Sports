@@ -29,8 +29,8 @@
   document.getElementById("cartoes-contacto").innerHTML =
     cartao("https://wa.me/" + l.whatsapp, whatsapp, " cartao-contacto__icone--whatsapp", "WhatsApp", l.telefone, true) +
     cartao("tel:" + l.telefone.replace(/\s/g, ""), telefone, "", "Telefone", l.telefone, false) +
-    cartao(l.instagram, instagram, "", "Instagram", "@" + l.instagram.split("/").pop(), true) +
-    cartao(l.facebook, facebook, "", "Facebook", l.facebook.replace(/^https?:\/\//, ""), true) +
+    cartao(l.instagram, instagram, " cartao-contacto__icone--instagram", "Instagram", "@" + l.instagram.split("/").pop(), true) +
+    cartao(l.facebook, facebook, " cartao-contacto__icone--facebook", "Facebook", l.facebook.replace(/^https?:\/\//, ""), true) +
     cartao("", local, "", "Localização", l.cidade + " · Entregas em todo o país", false);
 
   document.getElementById("horario").innerHTML = (l.horario || []).map(function (h) {
