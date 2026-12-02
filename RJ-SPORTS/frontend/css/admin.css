@@ -695,61 +695,66 @@ body.admin {
 }
 
 /* ---------- Etiquetas de estado ---------- */
+/* Etiquetas de estado: só texto colorido e um ícone, sem fundo nem borda */
 .estado {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   white-space: nowrap;
   color: var(--cor, var(--estado-recebida));
-  background: color-mix(in srgb, var(--cor, var(--estado-recebida)) 12%, #fff);
 }
 
 .estado::before {
   content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   background: currentColor;
-}
-
-.estado--recebida { --cor: var(--estado-recebida); }
-.estado--confirmada { --cor: var(--estado-confirmada); }
-.estado--enviada { --cor: var(--estado-enviada); }
-.estado--entregue { --cor: var(--estado-entregue); }
-.estado--cancelada { --cor: var(--estado-cancelada); }
-.estado--ativo { --cor: var(--estado-entregue); }
-.estado--inativo { --cor: var(--estado-recebida); }
-
-/* Visível / Oculto (e outros sim/não): ícone em vez da bolinha,
-   etiqueta com contorno em vez de fundo cheio */
-.estado--ativo,
-.estado--inativo {
-  padding: 3px 10px 3px 7px;
-  border: 1px solid color-mix(in srgb, var(--cor) 35%, #fff);
-  background: #fff;
-}
-
-.estado--ativo::before,
-.estado--inativo::before {
-  width: 14px;
-  height: 14px;
-  border-radius: 0;
   -webkit-mask: var(--icone) center / contain no-repeat;
   mask: var(--icone) center / contain no-repeat;
 }
 
+.estado--recebida {
+  --cor: var(--estado-recebida);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5V12l3 2'/%3E%3C/svg%3E");
+}
+
+.estado--confirmada {
+  --cor: var(--estado-confirmada);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E");
+}
+
+.estado--enviada {
+  --cor: var(--estado-enviada);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5h11v9h-11zM13.5 10h4l3 3.2v2.3h-7'/%3E%3Ccircle cx='6.5' cy='17.5' r='1.8'/%3E%3Ccircle cx='17' cy='17.5' r='1.8'/%3E%3C/svg%3E");
+}
+
+.estado--entregue {
+  --cor: var(--estado-entregue);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m8 12.3 2.8 2.8L16.2 9.5'/%3E%3C/svg%3E");
+}
+
+.estado--cancelada {
+  --cor: var(--estado-cancelada);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='m9 9 6 6M15 9l-6 6'/%3E%3C/svg%3E");
+}
+
 .estado--ativo {
+  --cor: var(--estado-entregue);
   --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E");
 }
 
 .estado--inativo {
-  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E");
+  --cor: var(--estado-recebida);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M6 6l12 12'/%3E%3C/svg%3E");
 }
-.estado--aviso { --cor: var(--estado-enviada); }
+
+.estado--aviso {
+  --cor: var(--estado-enviada);
+  --icone: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7.5v5.5M12 16.3v.2'/%3E%3C/svg%3E");
+}
 
 .stock-baixo {
   font-weight: 700;
