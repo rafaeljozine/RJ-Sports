@@ -24,7 +24,16 @@
       '  <span class="cartao-publico__link">Ver produtos ' + seta + "</span>" +
       "</a>"
     );
-  }).join("");
+  }).join("") +
+  // Todos: o catálogo inteiro
+  '<a class="cartao-publico cartao-publico--todos" href="loja.html">' +
+  '  <img' + RJS.atributosImagem(RJS.imagens.publicos.todos || "assets/images/categorias/todos.jpg", "(max-width: 700px) 100vw, 25vw") +
+    ' alt="" loading="lazy" decoding="async" data-falha="remover">' +
+  '  <span class="cartao-publico__contagem">' + contar(function () { return true; }) + "</span>" +
+  "  <h3>Todos</h3>" +
+  "  <p>O catálogo completo, para toda a família</p>" +
+  '  <span class="cartao-publico__link">Ver todos ' + seta + "</span>" +
+  "</a>";
 
   // Por desporto
   document.getElementById("grelha-desportos").innerHTML = RJS.categorias.map(function (c) {

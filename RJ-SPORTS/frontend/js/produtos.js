@@ -280,7 +280,9 @@ var FOTOS_PRODUTOS = {
 var FOTOS_PUBLICOS = {
   homem: "photo-1560073742-bc295f81c3c0",
   mulher: "photo-1480179087180-d9f0ec044897",
-  crianca: "photo-1622659097509-4d56de14539e"
+  crianca: "photo-1622659097509-4d56de14539e",
+  // "Todos": atletas na partida (a mesma foto do slide de corrida)
+  todos: "photo-1461896836934-ffe607ba8211"
 };
 
 var FOTOS_CATEGORIAS = {
