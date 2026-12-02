@@ -89,7 +89,9 @@ app.use(express.static(env.pastaFrontend, {
     if (!env.producao) return res.setHeader("Cache-Control", "no-cache");
     if (/\.html$/.test(caminho)) res.setHeader("Cache-Control", "no-cache"); // páginas sempre atualizadas
     else if (/[\\/]assets[\\/]/.test(caminho)) res.setHeader("Cache-Control", "public, max-age=604800"); // imagens: 7 dias
-    else res.setHeader("Cache-Control", "public, max-age=3600"); // CSS e JS: 1 hora
+    // CSS e JS: o navegador confirma sempre se há versão nova (resposta 304 rápida
+    // quando não mudou), para uma atualização da loja aparecer logo
+    else res.setHeader("Cache-Control", "public, max-age=0, must-revalidate");
   }
 }));
 

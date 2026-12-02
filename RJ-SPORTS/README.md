@@ -254,7 +254,7 @@ docker compose cp ./uploads-copia/. loja:/dados/uploads/
 
 - HTTPS automático e redirecionamento do domínio alternativo (Caddy).
 - Cabeçalhos de segurança, incluindo HSTS e Content-Security-Policy.
-- Compressão das respostas e cache dos ficheiros (imagens 7 dias, CSS/JS 1 hora, páginas sempre atualizadas).
+- Compressão das respostas e cache dos ficheiros (imagens 7 dias; CSS, JS e páginas confirmados a cada visita, para as atualizações aparecerem logo).
 - `robots.txt` e `sitemap.xml` (gerado com os produtos) para o Google.
 - Ícone da loja (favicon) e descrição para partilhas nas redes sociais.
 - Registo de pedidos sem dados pessoais e verificação de saúde (`/api/saude`) com reinício automático.
