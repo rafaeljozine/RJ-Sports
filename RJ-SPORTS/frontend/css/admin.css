@@ -1706,3 +1706,39 @@ body.admin {
   height: 1px;
   overflow: hidden;
 }
+
+/* Mostrar / esconder a palavra-passe */
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha input {
+  width: 100%;
+  padding-right: 48px !important;
+}
+
+.campo-senha__olho {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--admin-texto-suave, #6b7280);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.campo-senha__olho:hover,
+.campo-senha__olho[aria-pressed="true"] {
+  color: var(--cor-destaque);
+}
+
+.campo-senha__olho:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 1px;
+}

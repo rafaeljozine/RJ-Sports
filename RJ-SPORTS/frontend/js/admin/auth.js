@@ -198,3 +198,62 @@ RJSA.auth = (function () {
     });
   });
 })();
+
+/* ---------- Mostrar / esconder a palavra-passe (o "olhinho") ----------
+   Acrescenta um botão a todos os campos de palavra-passe do painel
+   (login e Configurações), incluindo os que aparecem depois. */
+(function () {
+  var OLHO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var OLHO_FECHADO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10.4 10.4 0 0 1 12 6c6.4 0 10 6 10 6a17.6 17.6 0 0 1-3 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+
+  function acrescentar(campo) {
+    if (campo.dataset.olho) return;
+    campo.dataset.olho = "1";
+    var caixa = document.createElement("div");
+    caixa.className = "campo-senha";
+    campo.parentNode.insertBefore(caixa, campo);
+    caixa.appendChild(campo);
+    var botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "campo-senha__olho";
+    botao.setAttribute("aria-label", "Mostrar a palavra-passe");
+    botao.setAttribute("aria-pressed", "false");
+    botao.innerHTML = OLHO;
+    caixa.appendChild(botao);
+    botao.addEventListener("click", function () {
+      var mostrar = campo.type === "password";
+      campo.type = mostrar ? "text" : "password";
+      botao.innerHTML = mostrar ? OLHO_FECHADO : OLHO;
+      botao.setAttribute("aria-label", mostrar ? "Esconder a palavra-passe" : "Mostrar a palavra-passe");
+      botao.setAttribute("aria-pressed", String(mostrar));
+      // mantém o cursor no campo, no fim do texto
+      campo.focus({ preventScroll: true });
+      var fim = campo.value.length;
+      try { campo.setSelectionRange(fim, fim); } catch (e) { /* ignora */ }
+    });
+  }
+
+  function procurar(raiz) {
+    (raiz.querySelectorAll ? raiz : document).querySelectorAll('input[type="password"]').forEach(acrescentar);
+  }
+
+  procurar(document);
+  if ("MutationObserver" in window) {
+    new MutationObserver(function (mudancas) {
+      mudancas.forEach(function (m) {
+        m.addedNodes.forEach(function (n) { if (n.nodeType === 1) procurar(n); });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  // ao enviar o formulário, a palavra-passe volta a ficar escondida
+  document.addEventListener("submit", function (ev) {
+    ev.target.querySelectorAll && ev.target.querySelectorAll(".campo-senha input").forEach(function (c) {
+      if (c.type === "text") {
+        c.type = "password";
+        var b = c.parentNode.querySelector(".campo-senha__olho");
+        if (b) { b.innerHTML = OLHO; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", "Mostrar a palavra-passe"); }
+      }
+    });
+  }, true);
+})();
