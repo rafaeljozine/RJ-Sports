@@ -370,6 +370,7 @@ RJS.modoApi = !!(window.RJS_DADOS && Array.isArray(window.RJS_DADOS.produtos));
 /* Galeria: cada produto tem a lista "imagens" (a primeira é a principal).
    Produtos antigos só tinham "imagem": passam a ter uma lista de uma foto. */
 RJS.produtos.forEach(function (p) {
+  if (!Array.isArray(p.cores)) p.cores = [];
   if (!Array.isArray(p.imagens) || !p.imagens.length) p.imagens = p.imagem ? [p.imagem] : [];
   if (!p.imagem && p.imagens.length) p.imagem = p.imagens[0];
 });
@@ -482,6 +483,20 @@ RJS.api = function (caminho, opcoes) {
     if (ev.target.closest && ev.target.closest('[data-acao="imprimir"]')) window.print();
   });
 })();
+
+/* ---------- Variantes (tamanho e cor) ----------
+   curto: "Tam. M · Preto" (mensagens) · longo: "Tamanho: M · Cor: Preto" (carrinho) */
+RJS.textoVariante = function (tamanho, cor, longo) {
+  var partes = [];
+  if (tamanho) partes.push((longo ? "Tamanho: " : "Tam. ") + tamanho);
+  if (cor) partes.push((longo ? "Cor: " : "") + cor);
+  return partes.join(" · ");
+};
+
+/** Precisa de escolher alguma opção antes de ir para o carrinho? */
+RJS.temVariantes = function (p) {
+  return !!((p.tamanhos && p.tamanhos.length) || (p.cores && p.cores.length));
+};
 
 /* ---------- Utilitários do catálogo ---------- */
 

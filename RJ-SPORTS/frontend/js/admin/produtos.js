@@ -176,6 +176,12 @@
     }
     var p = produto || { ativo: true, publico: [], idades: [], tamanhos: [], stock: 0 };
     var tamanhos = (p.tamanhos || []).slice();
+    var cores = (p.cores || []).map(function (c) { return { nome: c.nome, hex: c.hex || "" }; });
+    var CORES_RAPIDAS = [
+      ["Preto", "#111111"], ["Branco", "#ffffff"], ["Cinzento", "#9ca3af"], ["Azul", "#1d4ed8"],
+      ["Azul-marinho", "#1e2a4a"], ["Vermelho", "#dc2626"], ["Verde", "#16a34a"], ["Amarelo", "#facc15"],
+      ["Laranja", "#f97316"], ["Rosa", "#ec4899"], ["Roxo", "#7c3aed"], ["Castanho", "#7c4a1e"]
+    ];
     var MAX_FOTOS = 8;
     var fotos = (p.imagens && p.imagens.length ? p.imagens : (p.imagem ? [p.imagem] : [])).slice();
     var aEnviar = 0;
@@ -239,6 +245,16 @@
       '<button type="button" class="btn-adm" data-intervalo-calcado style="min-height:30px;font-size:.75rem">Pôr estes números</button>' +
       "</div>" +
       '<span class="campo__ajuda">Pode também escrever cada número à mão (ex.: 38, 38.5, 39). Números de calçado entre 5 e 50.</span>' +
+      "</div>" +
+      '<div class="campo campo--inteiro"><label for="f-cor-nome">Cores</label>' +
+      '<div class="cores-admin" id="cores-escolhidas"></div>' +
+      '<div class="opcoes-chips" style="margin-top:8px">' + CORES_RAPIDAS.map(function (c) {
+        return '<button type="button" class="btn-adm botao-cor" data-cor-rapida="' + e(c[0]) + '" data-hex="' + c[1] + '"><span class="botao-cor__amostra" data-hex="' + c[1] + '"></span>' + e(c[0]) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="cor-nova"><input id="f-cor-nome" maxlength="30" placeholder="Outra cor (ex.: Verde-água)">' +
+      '<input type="color" id="f-cor-hex" value="#0057ff" aria-label="Amostra da cor">' +
+      '<button type="button" class="btn-adm" data-juntar-cor>Adicionar</button></div>' +
+      '<span class="campo__ajuda">Se o produto tiver cores, o cliente tem de escolher uma. Sem cores, não aparece nada na loja.</span>' +
       "</div>" +
       '<div class="campo"><label for="f-stock">Stock disponível</label><input id="f-stock" name="stock" type="number" min="0" step="1" value="' + (p.stock == null ? "" : p.stock) + '"><span class="campo__ajuda">Em dropshipping, a quantidade que o fornecedor tem.</span></div>' +
       '<div class="campo"><label for="f-fornecedor">Fornecedor</label><select id="f-fornecedor" name="fornecedorId"><option value="">Sem fornecedor</option>' +
@@ -336,6 +352,44 @@
         desenharTamanhos();
       } else {
         campoTam.focus();
+      }
+    });
+
+    /* --- cores --- */
+    function pintarAmostras(raiz) {
+      raiz.querySelectorAll("[data-hex].botao-cor__amostra, [data-hex].cores-admin__amostra").forEach(function (s) {
+        s.style.background = s.getAttribute("data-hex");
+      });
+    }
+    function desenharCores() {
+      var caixa = document.getElementById("cores-escolhidas");
+      caixa.innerHTML = cores.length ? cores.map(function (c, i) {
+        return '<span class="cores-admin__cor">' +
+          (c.hex ? '<span class="cores-admin__amostra" data-hex="' + e(c.hex) + '"></span>' : "") +
+          e(c.nome) + '<button type="button" data-tirar-cor="' + i + '" aria-label="Remover ' + e(c.nome) + '">×</button></span>';
+      }).join("") : '<span class="cores-admin__vazio">Sem cores (o cliente não escolhe cor)</span>';
+      pintarAmostras(caixa);
+    }
+    function juntarCor(nome, hex) {
+      nome = String(nome || "").trim().replace(/\s+/g, " ");
+      if (!nome) return;
+      nome = nome.charAt(0).toUpperCase() + nome.slice(1);
+      if (cores.some(function (c) { return c.nome.toLowerCase() === nome.toLowerCase(); })) {
+        RJSA.aviso("A cor " + nome + " já está na lista.", "erro");
+        return;
+      }
+      if (cores.length >= 20) {
+        RJSA.aviso("No máximo 20 cores por produto.", "erro");
+        return;
+      }
+      cores.push({ nome: nome, hex: /^#[0-9a-fA-F]{6}$/.test(hex || "") ? hex : "" });
+      desenharCores();
+    }
+    document.getElementById("f-cor-nome").addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        juntarCor(ev.target.value, document.getElementById("f-cor-hex").value);
+        ev.target.value = "";
       }
     });
 
@@ -501,6 +555,18 @@
         desenharTamanhos();
         RJSA.aviso("Tamanhos do " + de + " ao " + ate + " (" + tamanhos.length + " números).");
       }
+      var rapida = ev.target.closest("[data-cor-rapida]");
+      if (rapida) juntarCor(rapida.getAttribute("data-cor-rapida"), rapida.getAttribute("data-hex"));
+      if (ev.target.closest("[data-juntar-cor]")) {
+        var campoCor = document.getElementById("f-cor-nome");
+        juntarCor(campoCor.value, document.getElementById("f-cor-hex").value);
+        campoCor.value = "";
+      }
+      var tirarCor = ev.target.closest("[data-tirar-cor]");
+      if (tirarCor) {
+        cores.splice(Number(tirarCor.getAttribute("data-tirar-cor")), 1);
+        desenharCores();
+      }
       var mover = ev.target.closest("[data-mover]");
       if (mover) {
         var de = Number(mover.getAttribute("data-mover"));
@@ -575,6 +641,7 @@
         stock: form.stock.value === "" ? 0 : Number(form.stock.value),
         fornecedorId: form.fornecedorId.value,
         tamanhos: tamanhos.slice(),
+        cores: cores.slice(),
         publico: publico,
         idades: publico.indexOf("crianca") > -1 ? marcados("idades") : [],
         imagem: fotos[0] || "",
@@ -603,6 +670,8 @@
     });
 
     desenharTamanhos();
+    desenharCores();
+    pintarAmostras(document.getElementById("form-produto"));
     desenharFotos();
     atualizarPrevia();
     atualizarMargem();

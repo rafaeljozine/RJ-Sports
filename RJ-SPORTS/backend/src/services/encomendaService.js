@@ -64,10 +64,16 @@ async function criarDoCheckout(dados) {
     if (tamanhos.length && !tamanhos.includes(tamanho)) {
       throw erros.pedidoInvalido("Escolha um tamanho válido para " + p.nome + ".");
     }
+    const cores = lista(p.cores).map((c) => c.nome);
+    const cor = i.cor || "";
+    if (cores.length && !cores.includes(cor)) {
+      throw erros.pedidoInvalido("Escolha uma cor válida para " + p.nome + ".");
+    }
     return {
       produtoId: p.id,
       nome: p.nome,
       tamanho: tamanhos.length ? tamanho : null,
+      cor: cores.length ? cor : null,
       quantidade: i.quantidade,
       preco: p.preco,
       custo: p.custo,

@@ -66,6 +66,7 @@ model Produto {
   fornecedor   Fornecedor? @relation(fields: [fornecedorId], references: [id], onDelete: SetNull)
   imagem       String? // foto principal (= primeira de "imagens")
   imagens      String      @default("[]") // todas as fotos, por ordem (JSON)
+  cores        String      @default("[]") // cores disponíveis: [{ nome, hex }] (JSON)
   tamanhos     String      @default("[]")
   publico      String      @default("[]")
   idades       String      @default("[]")
@@ -109,6 +110,7 @@ model EncomendaItem {
   produtoId       String?
   nome            String
   tamanho         String?
+  cor             String?
   quantidade      Int
   preco           Int
   custo           Int?

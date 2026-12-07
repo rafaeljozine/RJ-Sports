@@ -102,7 +102,7 @@ async function importar(copia) {
           notas: e.notas || null,
           itens: {
             create: (e.itens || []).map((i) => ({
-              produtoId: i.id || null, nome: i.nome, tamanho: i.tamanho || null,
+              produtoId: i.id || null, nome: i.nome, tamanho: i.tamanho || null, cor: i.cor || null,
               quantidade: num(i.quantidade) || 1, preco: num(i.preco) || 0, custo: num(i.custo), subtotal: num(i.subtotal) || 0
             }))
           },

@@ -30,8 +30,11 @@
 
   var categoria = RJS.obterCategoria(p.categoria);
   var temTamanhos = p.tamanhos && p.tamanhos.length > 0;
+  var cores = (p.cores || []).filter(function (c) { return c && c.nome; });
+  var temCores = cores.length > 0;
   var emPromo = p.precoAntigo && p.precoAntigo > p.preco;
-  var estado = { tamanho: "", quantidade: 1 };
+  // com uma só cor, fica já escolhida
+  var estado = { tamanho: "", cor: cores.length === 1 ? cores[0].nome : "", quantidade: 1 };
 
   document.title = p.nome + " — RJ Sports";
 
@@ -58,6 +61,22 @@
   var etiquetas = "";
   if (emPromo) etiquetas += '<span class="etiqueta etiqueta--promo">-' + Math.round((1 - p.preco / p.precoAntigo) * 100) + "%</span>";
   if (p.novo) etiquetas += '<span class="etiqueta etiqueta--novo">Novo</span>';
+
+  var coresHtml = temCores
+    ? '<div class="produto__bloco">' +
+      '  <div class="produto__rotulo"><span>Cor: <strong id="cor-escolhida">' + (estado.cor ? e(estado.cor) : "escolha uma") + "</strong></span></div>" +
+      '  <div class="produto__cores" id="cores" role="radiogroup" aria-label="Cor">' +
+      cores.map(function (c) {
+        var amostra = /^#[0-9a-fA-F]{6}$/.test(c.hex || "") ? c.hex : "";
+        return '<label class="chip-cor' + (amostra ? "" : " chip-cor--sem-amostra") + '" title="' + e(c.nome) + '">' +
+          '<input type="radio" name="cor" value="' + e(c.nome) + '"' + (estado.cor === c.nome ? " checked" : "") + ">" +
+          (amostra ? '<span class="chip-cor__amostra" data-hex="' + amostra + '"></span>' : "") +
+          '<span class="chip-cor__nome">' + e(c.nome) + "</span></label>";
+      }).join("") +
+      "  </div>" +
+      '  <p class="produto__erro" id="erro-cor" role="alert" hidden>Escolha uma cor para continuar.</p>' +
+      "</div>"
+    : "";
 
   var tamanhosHtml = temTamanhos
     ? '<div class="produto__bloco">' +
@@ -132,6 +151,7 @@
     '    <p class="produto__nota-pagamento">' + ICONES.dinheiro + " Paga apenas quando receber. Taxa de entrega confirmada por telefone.</p>" +
     // ao lado do preço só o 1.º parágrafo; o texto completo fica em "Descrição"
     (p.descricao ? '<p class="produto__resumo">' + e(RJS.resumoDescricao(p.descricao)) + "</p>" : "") +
+    coresHtml +
     tamanhosHtml +
 
     '    <div class="produto__bloco">' +
@@ -186,7 +206,7 @@
   function atualizarWhatsapp() {
     var linhas = [
       "Olá RJ Sports! Quero encomendar:",
-      "• " + p.nome + (estado.tamanho ? " (Tamanho " + estado.tamanho + ")" : ""),
+      "• " + p.nome + (estado.tamanho || estado.cor ? " (" + RJS.textoVariante(estado.tamanho, estado.cor, true) + ")" : ""),
       "• Quantidade: " + estado.quantidade,
       "• Preço: " + RJS.formatarPreco(p.preco * estado.quantidade),
       location.href
@@ -204,10 +224,35 @@
     return false;
   }
 
+  function validarCor() {
+    if (!temCores || estado.cor) return true;
+    var elCores = document.getElementById("cores");
+    document.getElementById("erro-cor").hidden = false;
+    elCores.classList.remove("abanar");
+    void elCores.offsetWidth; // reinicia a animação
+    elCores.classList.add("abanar");
+    elCores.scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
+  }
+
   function adicionar() {
-    if (!validarTamanho()) return false;
-    RJS.carrinho.adicionar(p.id, estado.quantidade, estado.tamanho);
+    if (!validarCor() || !validarTamanho()) return false;
+    RJS.carrinho.adicionar(p.id, estado.quantidade, estado.tamanho, estado.cor);
     return true;
+  }
+
+  var elCoresEscolha = document.getElementById("cores");
+  if (elCoresEscolha) {
+    // amostras de cor: a cor vem de data-hex (sem estilos embutidos no HTML)
+    elCoresEscolha.querySelectorAll(".chip-cor__amostra[data-hex]").forEach(function (s) {
+      s.style.background = s.getAttribute("data-hex");
+    });
+    elCoresEscolha.addEventListener("change", function (ev) {
+      estado.cor = ev.target.value;
+      document.getElementById("cor-escolhida").textContent = estado.cor;
+      document.getElementById("erro-cor").hidden = true;
+      atualizarWhatsapp();
+    });
   }
 
   if (elTamanhos) {
@@ -241,7 +286,7 @@
   });
 
   elWhats.addEventListener("click", function (ev) {
-    if (!validarTamanho()) ev.preventDefault();
+    if (!validarCor() || !validarTamanho()) ev.preventDefault();
   });
 
   atualizarWhatsapp();

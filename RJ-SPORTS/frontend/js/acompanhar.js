@@ -120,7 +120,7 @@
     }).join("");
 
     var artigos = (enc.itens || []).map(function (i) {
-      return '<div class="resultado__artigo"><span>' + e(i.quantidade + "x " + i.nome + (i.tamanho ? " (" + i.tamanho + ")" : "")) +
+      return '<div class="resultado__artigo"><span>' + e(i.quantidade + "x " + i.nome + (i.tamanho || i.cor ? " (" + RJS.textoVariante(i.tamanho, i.cor) + ")" : "")) +
         "</span><span>" + RJS.formatarPreco(i.subtotal) + "</span></div>";
     }).join("");
 

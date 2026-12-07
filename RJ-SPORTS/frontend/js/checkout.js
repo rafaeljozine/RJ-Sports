@@ -181,7 +181,7 @@
         "  </div>" +
         "  <div>" +
         '    <div class="resumo__artigo-nome">' + e(p.nome) + "</div>" +
-        (l.tamanho ? '<div class="resumo__artigo-tamanho">Tamanho: ' + e(l.tamanho) + "</div>" : "") +
+        (l.tamanho || l.cor ? '<div class="resumo__artigo-tamanho">' + e(RJS.textoVariante(l.tamanho, l.cor, true)) + "</div>" : "") +
         "  </div>" +
         '  <div class="resumo__artigo-preco">' + RJS.formatarPreco(l.subtotal) + "</div>" +
         "</div>"
@@ -438,6 +438,7 @@
           id: l.produto.id,
           nome: l.produto.nome,
           tamanho: l.tamanho,
+          cor: l.cor || "",
           quantidade: l.quantidade,
           preco: l.produto.preco,
           subtotal: l.subtotal
@@ -475,7 +476,7 @@
         pagamento: pagamento.nome,
         codigo: cupao ? cupao.codigo : "",
         itens: linhas.map(function (l) {
-          return { id: l.produto.id, tamanho: l.tamanho || "", quantidade: l.quantidade };
+          return { id: l.produto.id, tamanho: l.tamanho || "", cor: l.cor || "", quantidade: l.quantidade };
         })
       }
     }).then(function (registada) {
@@ -584,7 +585,7 @@
       "    <h2>Resumo</h2>" +
       "    <dl>" +
       "      <dt>Artigos</dt><dd>" + enc.itens.map(function (i) {
-        return e(i.quantidade + "x " + i.nome + (i.tamanho ? " (" + i.tamanho + ")" : ""));
+        return e(i.quantidade + "x " + i.nome + (i.tamanho || i.cor ? " (" + RJS.textoVariante(i.tamanho, i.cor) + ")" : ""));
       }).join("<br>") + "</dd>" +
       (enc.desconto ? "      <dt>Desconto</dt><dd>− " + RJS.formatarPreco(enc.desconto) + " (" + e(enc.codigoDesconto) + ")</dd>" : "") +
       "      <dt>Total</dt><dd>" + RJS.formatarPreco(enc.total) + " + entrega</dd>" +

@@ -34,6 +34,7 @@ const checkout = z.object({
   itens: z.array(z.object({
     id: idTexto,
     tamanho: textoOpcional(10),
+    cor: textoOpcional(30),
     quantidade: z.number().int().min(1).max(20)
   })).min(1, "O carrinho está vazio.").max(30)
 });
@@ -78,6 +79,11 @@ const produto = z.object({
   imagens: z.array(z.string().min(1).max(3000000)).max(8, "No máximo 8 fotos por produto.").optional(),
   // até 60 tamanhos (ex.: calçado do 5 ao 50 são 46 números)
   tamanhos: z.array(texto(10)).max(60).optional(),
+  // cores disponíveis: nome (ex.: "Preto") e amostra opcional (#RRGGBB)
+  cores: z.array(z.object({
+    nome: texto(30).min(1),
+    hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Cor inválida (#RRGGBB).").optional().or(z.literal(""))
+  })).max(20).optional(),
   publico: z.array(z.enum(["homem", "mulher", "crianca"])).optional(),
   idades: z.array(texto(10)).max(10).optional(),
   destaque: z.boolean().optional(),

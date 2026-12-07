@@ -28,9 +28,9 @@ RJS.carrinho = (function () {
     document.dispatchEvent(new CustomEvent("carrinho:atualizado"));
   }
 
-  function procurar(id, tamanho) {
+  function procurar(id, tamanho, cor) {
     return itens.findIndex(function (i) {
-      return i.id === id && (i.tamanho || "") === (tamanho || "");
+      return i.id === id && (i.tamanho || "") === (tamanho || "") && (i.cor || "") === (cor || "");
     });
   }
 
@@ -45,19 +45,19 @@ RJS.carrinho = (function () {
         .filter(Boolean);
     },
 
-    adicionar: function (id, quantidade, tamanho) {
+    adicionar: function (id, quantidade, tamanho, cor) {
       if (!RJS.obterProduto(id)) return;
-      var pos = procurar(id, tamanho);
+      var pos = procurar(id, tamanho, cor);
       if (pos > -1) {
         itens[pos].quantidade += quantidade || 1;
       } else {
-        itens.push({ id: id, tamanho: tamanho || "", quantidade: quantidade || 1 });
+        itens.push({ id: id, tamanho: tamanho || "", cor: cor || "", quantidade: quantidade || 1 });
       }
       guardar();
     },
 
-    alterarQuantidade: function (id, tamanho, quantidade) {
-      var pos = procurar(id, tamanho);
+    alterarQuantidade: function (id, tamanho, quantidade, cor) {
+      var pos = procurar(id, tamanho, cor);
       if (pos === -1) return;
       if (quantidade <= 0) {
         itens.splice(pos, 1);
@@ -67,8 +67,8 @@ RJS.carrinho = (function () {
       guardar();
     },
 
-    remover: function (id, tamanho) {
-      var pos = procurar(id, tamanho);
+    remover: function (id, tamanho, cor) {
+      var pos = procurar(id, tamanho, cor);
       if (pos > -1) {
         itens.splice(pos, 1);
         guardar();
@@ -108,7 +108,7 @@ RJS.iconesCompra = {
 RJS.textoArtigos = function (linhas) {
   return linhas.map(function (l) {
     return "• " + l.quantidade + "x " + l.produto.nome +
-      (l.tamanho ? " (Tam. " + l.tamanho + ")" : "") +
+      (l.tamanho || l.cor ? " (" + RJS.textoVariante(l.tamanho, l.cor) + ")" : "") +
       " — " + RJS.formatarPreco(l.subtotal);
   }).join("\n");
 };
@@ -140,7 +140,7 @@ RJS.textoArtigos = function (linhas) {
 
     var itens = linhas.map(function (l) {
       var p = l.produto;
-      var dados = ' data-id="' + e(p.id) + '" data-tamanho="' + e(l.tamanho) + '" data-qtd="' + l.quantidade + '"';
+      var dados = ' data-id="' + e(p.id) + '" data-tamanho="' + e(l.tamanho) + '" data-cor="' + e(l.cor || "") + '" data-qtd="' + l.quantidade + '"';
       var url = "produto.html?id=" + encodeURIComponent(p.id);
       return (
         '<div class="item-carrinho">' +
@@ -151,7 +151,7 @@ RJS.textoArtigos = function (linhas) {
         "    </a>" +
         "    <div>" +
         '      <a class="item-carrinho__nome" href="' + url + '">' + e(p.nome) + "</a>" +
-        '      <div class="item-carrinho__detalhe">' + (l.tamanho ? "Tamanho: " + e(l.tamanho) + " · " : "") + RJS.formatarPreco(p.preco) + "</div>" +
+        '      <div class="item-carrinho__detalhe">' + (l.tamanho || l.cor ? e(RJS.textoVariante(l.tamanho, l.cor, true)) + " · " : "") + RJS.formatarPreco(p.preco) + "</div>" +
         '      <button class="item-carrinho__remover" data-carrinho-acao="remover"' + dados + ">Remover</button>" +
         "    </div>" +
         "  </div>" +

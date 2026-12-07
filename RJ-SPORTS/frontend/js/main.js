@@ -39,8 +39,8 @@
     if (p.novo) etiquetas += '<span class="etiqueta etiqueta--novo">Novo</span>';
 
     var url = "produto.html?id=" + encodeURIComponent(p.id);
-    var botao = p.tamanhos && p.tamanhos.length
-      ? '<a class="btn btn--claro cartao-produto__rapido" href="' + url + '">Escolher tamanho</a>'
+    var botao = RJS.temVariantes(p)
+      ? '<a class="btn btn--claro cartao-produto__rapido" href="' + url + '">' + (p.tamanhos && p.tamanhos.length ? "Escolher tamanho" : "Escolher cor") + "</a>"
       : '<button class="btn btn--claro cartao-produto__rapido" data-adicionar="' + e(p.id) + '">Adicionar ao carrinho</button>';
 
     return (

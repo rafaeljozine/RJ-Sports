@@ -28,7 +28,7 @@
     var c = enc.cliente;
     var primeiro = (c.nome || "").split(" ")[0];
     var artigos = enc.itens.map(function (i) {
-      return "• " + i.quantidade + "x " + i.nome + (i.tamanho ? " (" + i.tamanho + ")" : "");
+      return "• " + i.quantidade + "x " + i.nome + (i.tamanho || i.cor ? " (" + RJS.textoVariante(i.tamanho, i.cor) + ")" : "");
     }).join("\n");
     var taxa = enc.taxaEntrega != null ? RJSA.preco(enc.taxaEntrega) : "a confirmar";
     var totalFinal = RJSA.preco(enc.total + (Number(enc.taxaEntrega) || 0));
@@ -142,7 +142,7 @@
           filtradas(false).map(function (x) {
             return [x.numero, new Date(x.data).toLocaleString("pt-PT"), x.estado, x.cliente.nome, x.cliente.telefone, x.cliente.provincia,
               x.cliente.cidade, x.cliente.bairro, x.cliente.endereco, x.pagamento,
-              x.itens.map(function (i) { return i.quantidade + "x " + i.nome + (i.tamanho ? " (" + i.tamanho + ")" : ""); }).join(" | "),
+              x.itens.map(function (i) { return i.quantidade + "x " + i.nome + (i.tamanho || i.cor ? " (" + RJS.textoVariante(i.tamanho, i.cor) + ")" : ""); }).join(" | "),
               x.total, x.taxaEntrega == null ? "" : x.taxaEntrega];
           }),
           "encomendas-rj-sports.csv"
@@ -201,7 +201,7 @@
     function textoFornecedor() {
       var c = enc.cliente;
       return "Pedido " + enc.numero + " (RJ Sports)\n" +
-        enc.itens.map(function (i) { return "• " + i.quantidade + "x " + i.nome + (i.tamanho ? " — tamanho " + i.tamanho : ""); }).join("\n") +
+        enc.itens.map(function (i) { return "• " + i.quantidade + "x " + i.nome + (i.tamanho ? " — tamanho " + i.tamanho : "") + (i.cor ? " — cor " + i.cor : ""); }).join("\n") +
         "\n\nEntregar a: " + c.nome + "\nTelefone: " + c.telefone + "\nMorada: " + c.endereco + ", " + c.bairro + ", " + c.cidade + " — " + c.provincia +
         (c.observacoes ? "\nObservações: " + c.observacoes : "");
     }
@@ -217,7 +217,7 @@
         var f = fornecedorDe(i.id);
         return "<tr>" +
           '<td><div class="produto-celula">' + RJSA.miniatura(p) + "<div><strong>" + e(i.nome) + "</strong><small>" +
-          (i.tamanho ? "Tamanho " + e(i.tamanho) + " · " : "") + (f ? e(f.nome) : "Sem fornecedor") + "</small></div></div></td>" +
+          (i.tamanho ? "Tamanho " + e(i.tamanho) + " · " : "") + (i.cor ? "Cor " + e(i.cor) + " · " : "") + (f ? e(f.nome) : "Sem fornecedor") + "</small></div></div></td>" +
           '<td class="num">' + i.quantidade + "</td>" +
           '<td class="num">' + RJSA.preco(i.preco) + "</td>" +
           '<td class="num">' + (i.custo != null ? RJSA.preco(i.custo * i.quantidade) : "—") + "</td>" +

@@ -148,11 +148,12 @@
       if (acao) {
         var id = acao.getAttribute("data-id");
         var tamanho = acao.getAttribute("data-tamanho");
+        var cor = acao.getAttribute("data-cor") || "";
         var qtd = Number(acao.getAttribute("data-qtd"));
         var tipo = acao.getAttribute("data-carrinho-acao");
-        if (tipo === "mais") RJS.carrinho.alterarQuantidade(id, tamanho, qtd + 1);
-        if (tipo === "menos") RJS.carrinho.alterarQuantidade(id, tamanho, qtd - 1);
-        if (tipo === "remover") RJS.carrinho.remover(id, tamanho);
+        if (tipo === "mais") RJS.carrinho.alterarQuantidade(id, tamanho, qtd + 1, cor);
+        if (tipo === "menos") RJS.carrinho.alterarQuantidade(id, tamanho, qtd - 1, cor);
+        if (tipo === "remover") RJS.carrinho.remover(id, tamanho, cor);
       }
     });
 
@@ -238,7 +239,7 @@
     var e = RJS.escapar;
     corpo.innerHTML = linhas.map(function (l) {
       var p = l.produto;
-      var dados = ' data-id="' + e(p.id) + '" data-tamanho="' + e(l.tamanho) + '" data-qtd="' + l.quantidade + '"';
+      var dados = ' data-id="' + e(p.id) + '" data-tamanho="' + e(l.tamanho) + '" data-cor="' + e(l.cor || "") + '" data-qtd="' + l.quantidade + '"';
       return (
         '<div class="linha-carrinho">' +
         '  <a class="linha-carrinho__media" href="produto.html?id=' + encodeURIComponent(p.id) + '">' +
@@ -247,7 +248,7 @@
         "  </a>" +
         "  <div>" +
         '    <div class="linha-carrinho__nome">' + e(p.nome) + "</div>" +
-        '    <div class="linha-carrinho__variante">' + (l.tamanho ? "Tamanho: " + e(l.tamanho) + " · " : "") + RJS.formatarPreco(p.preco) + "</div>" +
+        '    <div class="linha-carrinho__variante">' + (l.tamanho || l.cor ? e(RJS.textoVariante(l.tamanho, l.cor, true)) + " · " : "") + RJS.formatarPreco(p.preco) + "</div>" +
         '    <div class="linha-carrinho__acoes">' +
         '      <div class="quantidade">' +
         '        <button data-carrinho-acao="menos"' + dados + ' aria-label="Diminuir quantidade">−</button>' +

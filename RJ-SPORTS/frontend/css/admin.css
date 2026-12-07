@@ -1742,3 +1742,81 @@ body.admin {
   outline: 2px solid var(--cor-destaque);
   outline-offset: 1px;
 }
+
+/* Cores do produto */
+.cores-admin {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 34px;
+  align-items: center;
+}
+
+.cores-admin__cor {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  border: 1px solid var(--admin-borda);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cores-admin__cor button {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #f1f3f6;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.cores-admin__cor button:hover {
+  background: #d0021b;
+  color: #fff;
+}
+
+.cores-admin__amostra,
+.botao-cor__amostra {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  flex-shrink: 0;
+}
+
+.cores-admin__vazio {
+  color: var(--admin-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.botao-cor {
+  min-height: 30px;
+  gap: 6px;
+  font-size: 0.75rem;
+}
+
+.cor-nova {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cor-nova input[type="text"],
+.cor-nova input:not([type]) {
+  flex: 1;
+  min-width: 0;
+}
+
+.cor-nova input[type="color"] {
+  width: 46px;
+  min-height: 40px;
+  padding: 2px;
+  border: 1px solid var(--admin-borda);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
