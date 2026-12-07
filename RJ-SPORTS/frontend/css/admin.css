@@ -1025,6 +1025,51 @@ body.admin {
   object-fit: cover;
 }
 
+/* descrição do produto: ajuda e pré-visualização */
+.descricao-ajuda {
+  margin-top: 6px;
+  color: var(--admin-texto-suave);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.descricao-ajuda code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #f1f3f6;
+  font-size: 0.75rem;
+}
+
+.descricao-previa {
+  margin-top: 10px;
+  border: 1px solid var(--admin-borda);
+  border-radius: 8px;
+}
+
+.descricao-previa summary {
+  padding: 10px 12px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.descricao-previa__resumo {
+  margin: 0 12px 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cor-destaque);
+  background: #f8fafc;
+  font-size: 0.875rem;
+}
+
+.descricao-previa .descricao {
+  padding: 0 12px 12px;
+  font-size: 0.875rem;
+}
+
+.descricao p { margin: 0 0 10px; line-height: 1.55; }
+.descricao ul { margin: 0 0 12px; padding-left: 18px; list-style: disc; }
+.descricao__titulo { margin: 14px 0 6px; font-size: 0.875rem; font-weight: 700; letter-spacing: 0; text-transform: none; }
+
 /* intervalo de números de calçado (produto) */
 .intervalo-calcado {
   display: flex;

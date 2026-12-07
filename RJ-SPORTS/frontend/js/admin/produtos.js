@@ -211,7 +211,11 @@
       db.categorias.map(function (c) { return '<option value="' + e(c.id) + '"' + (c.id === p.categoria ? " selected" : "") + ">" + e(c.nome) + "</option>"; }).join("") +
       '</select><span class="campo__erro">Escolha a categoria.</span></div>' +
       '<div class="campo"><label for="f-sku">SKU / referência</label><input id="f-sku" name="sku" value="' + e(p.sku || "") + '" placeholder="Ex.: RJS-014"></div>' +
-      '<div class="campo campo--inteiro"><label for="f-descricao">Descrição</label><textarea id="f-descricao" name="descricao" placeholder="Materiais, utilização, detalhes que ajudam o cliente a decidir…">' + e(p.descricao || "") + "</textarea></div>" +
+      '<div class="campo campo--inteiro"><label for="f-descricao">Descrição</label><textarea id="f-descricao" name="descricao" rows="10" placeholder="Materiais, utilização, detalhes que ajudam o cliente a decidir…">' + e(p.descricao || "") + "</textarea>" +
+      '<div class="descricao-ajuda"><strong>Formatação:</strong> linha em branco = novo parágrafo · <code>- texto</code> = lista · ' +
+      '<code>**Título**</code> sozinho numa linha = título · <code>**palavra**</code> = negrito. O 1.º parágrafo aparece ao lado do preço.</div>' +
+      '<details class="descricao-previa"><summary>Ver como fica na loja</summary><div class="descricao-previa__resumo" id="previa-resumo"></div><div class="descricao" id="previa-descricao"></div></details>' +
+      "</div>" +
       "</div></div></section>" +
 
       '<section class="cartao"><div class="cartao__topo"><h2>Preço e margem</h2></div><div class="cartao__corpo"><div class="grelha-campos grelha-campos--3">' +
@@ -463,7 +467,15 @@
       form.querySelectorAll('input[name="idades"]').forEach(function (i) { i.disabled = !crianca; });
     }
 
+    /* --- pré-visualização da descrição (o mesmo formatador da loja) --- */
+    function atualizarPrevia() {
+      var texto = form.descricao.value;
+      document.getElementById("previa-resumo").textContent = RJS.resumoDescricao(texto) || "(sem resumo)";
+      document.getElementById("previa-descricao").innerHTML = texto.trim() ? RJS.formatarDescricao(texto) : "<p>Sem descrição.</p>";
+    }
+
     form.addEventListener("input", function (ev) {
+      if (ev.target.name === "descricao") atualizarPrevia();
       if (["preco", "custo", "precoAntigo"].indexOf(ev.target.name) > -1) atualizarMargem();
       if (ev.target.name === "publico") atualizarIdades();
       var b = ev.target.closest(".campo.invalido");
@@ -592,6 +604,7 @@
 
     desenharTamanhos();
     desenharFotos();
+    atualizarPrevia();
     atualizarMargem();
     atualizarIdades();
   }

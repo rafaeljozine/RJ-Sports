@@ -66,7 +66,7 @@ const produto = z.object({
   sku: textoOpcional(40),
   nome: texto(160).min(2),
   categoria: idTexto,
-  descricao: textoOpcional(3000),
+  descricao: textoOpcional(6000),
   preco: inteiro.min(1),
   precoAntigo: inteiroOpcional,
   custo: inteiroOpcional,

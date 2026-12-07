@@ -130,7 +130,8 @@
     (emPromo ? '<span class="preco__antigo">' + RJS.formatarPreco(p.precoAntigo) + "</span>" : "") +
     "    </div>" +
     '    <p class="produto__nota-pagamento">' + ICONES.dinheiro + " Paga apenas quando receber. Taxa de entrega confirmada por telefone.</p>" +
-    (p.descricao ? '<p class="produto__resumo">' + e(p.descricao) + "</p>" : "") +
+    // ao lado do preço só o 1.º parágrafo; o texto completo fica em "Descrição"
+    (p.descricao ? '<p class="produto__resumo">' + e(RJS.resumoDescricao(p.descricao)) + "</p>" : "") +
     tamanhosHtml +
 
     '    <div class="produto__bloco">' +
@@ -156,7 +157,7 @@
 
     '    <div class="acordeao">' +
     "      <details open><summary>Descrição</summary>" +
-    '        <div class="acordeao__corpo"><p>' + e(p.descricao || "Sem descrição.") + "</p></div></details>" +
+    '        <div class="acordeao__corpo descricao">' + (p.descricao ? RJS.formatarDescricao(p.descricao) : "<p>Sem descrição.</p>") + "</div></details>" +
     "      <details><summary>Entrega e pagamento</summary>" +
     '        <div class="acordeao__corpo"><ul>' +
     "          <li>Depois de encomendar, ligamos para confirmar os dados e a taxa de entrega.</li>" +

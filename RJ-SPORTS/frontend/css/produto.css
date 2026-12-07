@@ -526,6 +526,37 @@ body.sem-rolar {
   list-style: disc;
 }
 
+/* descrição formatada (parágrafos, listas, títulos, negrito) */
+.descricao p {
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.descricao ul {
+  margin: 0 0 14px;
+}
+
+.descricao li {
+  line-height: 1.5;
+}
+
+.descricao__titulo {
+  margin: 18px 0 8px;
+  font-family: var(--fonte-corpo);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.descricao > :first-child {
+  margin-top: 0;
+}
+
+.descricao strong {
+  font-weight: 700;
+}
+
 /* ---------- Relacionados ---------- */
 .relacionados {
   padding-top: var(--secao-espaco);

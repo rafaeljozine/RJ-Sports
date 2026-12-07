@@ -671,3 +671,77 @@ RJS.pesquisasRelacionadas = function (termo) {
   });
   return sugestoes;
 };
+
+/* ==========================================================
+   DESCRIÇÃO DOS PRODUTOS COM FORMATAÇÃO SIMPLES
+   Escreve-se no painel como texto normal:
+     - linha em branco      → novo parágrafo
+     - "- " no início       → item de lista (também "• " ou "* ")
+     - linha só **assim**   → título de secção
+     - **assim** no meio    → negrito
+   Todo o HTML é escapado ANTES de formatar: não há forma de
+   meter código na página através da descrição.
+   ========================================================== */
+var ITEM_LISTA = /^\s*[-•*]\s+/;
+var LINHA_TITULO = /^\s*\*\*([^*]+)\*\*\s*:?\s*$/;
+
+function negrito(textoEscapado) {
+  return textoEscapado.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+}
+
+/** HTML formatado da descrição completa */
+RJS.formatarDescricao = function (texto) {
+  var linhas = String(texto || "").replace(/\r\n?/g, "\n").split("\n");
+  var html = [];
+  var paragrafo = [];
+  var lista = [];
+  function fecharParagrafo() {
+    if (paragrafo.length) html.push("<p>" + paragrafo.join("<br>") + "</p>");
+    paragrafo = [];
+  }
+  function fecharLista() {
+    if (lista.length) html.push("<ul>" + lista.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>");
+    lista = [];
+  }
+  linhas.forEach(function (linha) {
+    var limpa = linha.trim();
+    if (!limpa) {
+      fecharParagrafo();
+      fecharLista();
+      return;
+    }
+    var titulo = LINHA_TITULO.exec(limpa);
+    if (titulo) {
+      fecharParagrafo();
+      fecharLista();
+      html.push("<h3 class=\"descricao__titulo\">" + RJS.escapar(titulo[1].trim()) + "</h3>");
+      return;
+    }
+    if (ITEM_LISTA.test(limpa)) {
+      fecharParagrafo();
+      lista.push(negrito(RJS.escapar(limpa.replace(ITEM_LISTA, ""))));
+      return;
+    }
+    fecharLista();
+    paragrafo.push(negrito(RJS.escapar(limpa)));
+  });
+  fecharParagrafo();
+  fecharLista();
+  return html.join("");
+};
+
+/** Resumo para mostrar ao lado do preço: o 1.º parágrafo, sem formatação */
+RJS.resumoDescricao = function (texto, maximo) {
+  maximo = maximo || 240;
+  var blocos = String(texto || "").replace(/\r\n?/g, "\n").split(/\n\s*\n/);
+  var primeiro = "";
+  for (var i = 0; i < blocos.length; i++) {
+    var linhas = blocos[i].split("\n").filter(function (l) {
+      return l.trim() && !LINHA_TITULO.test(l.trim()) && !ITEM_LISTA.test(l);
+    });
+    if (linhas.length) { primeiro = linhas.join(" "); break; }
+  }
+  primeiro = primeiro.replace(/\*\*/g, "").replace(/\s+/g, " ").trim();
+  if (primeiro.length > maximo) primeiro = primeiro.slice(0, maximo).replace(/\s+\S*$/, "") + "…";
+  return primeiro;
+};
