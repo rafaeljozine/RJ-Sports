@@ -510,7 +510,7 @@
   }
 
   .banner-dividido {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
 
@@ -519,7 +519,7 @@
   }
 
   .passos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .secao__topo {
@@ -542,7 +542,7 @@
 
 @media (max-width: 520px) {
   .beneficios__grelha {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .beneficio + .beneficio {

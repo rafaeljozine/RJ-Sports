@@ -367,18 +367,18 @@
 /* ---------- Responsivo ---------- */
 @media (max-width: 900px) {
   .acompanhar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 600px) {
   .resultado__corpo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* linha do tempo vertical no telemóvel */
   .linha-tempo {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
 

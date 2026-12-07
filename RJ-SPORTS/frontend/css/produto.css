@@ -33,6 +33,11 @@
 }
 
 /* ---------- Imagem ---------- */
+.produto__media,
+.produto__info {
+  min-width: 0;
+}
+
 .produto__media {
   position: sticky;
   top: calc(var(--altura-header) + 20px);
@@ -395,7 +400,7 @@ body.sem-rolar {
 /* ---------- Compra ---------- */
 .produto__compra {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -404,9 +409,23 @@ body.sem-rolar {
 }
 
 .produto__compra .btn {
+  min-width: 0;
   padding: 0 14px;
   letter-spacing: 0.08em;
   white-space: nowrap;
+}
+
+/* telemóveis estreitos: o texto do botão encolhe em vez de sair do ecrã */
+@media (max-width: 380px) {
+  .produto__compra .btn {
+    padding: 0 10px;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+  }
+
+  .produto__compra .quantidade button {
+    width: 36px;
+  }
 }
 
 .produto__compra .quantidade button {
@@ -623,7 +642,9 @@ body.sem-rolar {
 /* ---------- Responsivo ---------- */
 @media (max-width: 900px) {
   .produto {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a coluna nunca fica mais larga do que o ecrã,
+       mesmo com muitas miniaturas na galeria (elas deslizam) */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .produto__media {

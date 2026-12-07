@@ -369,13 +369,13 @@ a.cartao-contacto:hover .cartao-contacto__seta {
   }
 
   .contactos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 760px) {
   .historia {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .historia__media {
@@ -385,11 +385,11 @@ a.cartao-contacto:hover .cartao-contacto__seta {
 
 @media (max-width: 560px) {
   .valores {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .form-contacto .grelha-campos {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .faixa-chamada__botoes,

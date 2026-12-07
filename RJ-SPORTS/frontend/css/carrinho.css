@@ -234,7 +234,7 @@
 /* ---------- Responsivo ---------- */
 @media (max-width: 960px) {
   .carrinho {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .resumo {
