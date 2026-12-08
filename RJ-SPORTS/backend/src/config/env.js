@@ -30,6 +30,9 @@ const env = {
   origensExtra: (process.env.ORIGENS_PERMITIDAS || "").split(",").map((o) => o.trim().replace(/\/+$/, "")).filter(Boolean),
   // quantos proxies há à frente do servidor (Vercel = 1; Caddy = 1)
   proxies: process.env.TRUST_PROXY != null && process.env.TRUST_PROXY !== "" ? Number(process.env.TRUST_PROXY) : 1,
+  // avisos no Telegram (opcional): chave do @BotFather e conversa de destino
+  telegramToken: (process.env.TELEGRAM_BOT_TOKEN || "").trim(),
+  telegramChat: (process.env.TELEGRAM_CHAT_ID || "").trim(),
   jwtSegredo: process.env.JWT_SECRET || "",
   sessaoHoras: Number(process.env.SESSAO_HORAS) || 8,
   uploadMaxMb: Number(process.env.UPLOAD_MAX_MB) || 3,

@@ -81,6 +81,8 @@ async function criar(dados) {
       comentario: dados.comentario ? dados.comentario.trim() : null
     }
   });
+  const produto = await prisma.produto.findUnique({ where: { id: a.produtoId }, select: { nome: true } });
+  await require("./telegramService").avisarAvaliacao(a, produto && produto.nome);
   return paraLoja(a);
 }
 

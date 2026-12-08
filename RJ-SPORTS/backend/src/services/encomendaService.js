@@ -111,6 +111,8 @@ async function criarDoCheckout(dados) {
 
   // encomendou: o carrinho abandonado deste telefone deixa de fazer sentido
   require("./carrinhoService").remover(telefone).catch(() => {});
+  // aviso no Telegram (espera no máximo 4 s; se falhar, a encomenda fica feita na mesma)
+  await require("./telegramService").avisarEncomenda(encomenda);
 
   return encomendaParaApi(encomenda, { publico: true });
 }

@@ -17,4 +17,32 @@ router.put("/admin/loja", exigirAdmin, validar(v.loja), c.guardarLoja);
 router.post("/admin/uploads", exigirAdmin, upload.single("foto"), c.upload);
 router.post("/admin/importar", exigirAdmin, express.json({ limit: "60mb" }), c.importar);
 
+/* ---------- Avisos no Telegram ---------- */
+const telegram = require("../services/telegramService");
+const { assincrono, erros } = require("../utils/erros");
+
+// estado da ligação; sem TELEGRAM_CHAT_ID mostra as conversas que escreveram ao bot
+router.get("/admin/telegram", exigirAdmin, assincrono(async (req, res) => {
+  const estado = telegram.estado();
+  if (estado.token && !estado.chat) {
+    try {
+      estado.conversas = await telegram.conversas();
+    } catch (err) {
+      estado.erro = err.message;
+    }
+  }
+  res.json(estado);
+}));
+
+router.post("/admin/telegram/teste", exigirAdmin, assincrono(async (req, res) => {
+  const estado = telegram.estado();
+  if (!estado.token || !estado.chat) throw erros.pedidoInvalido("Falta configurar TELEGRAM_BOT_TOKEN e TELEGRAM_CHAT_ID no servidor.");
+  try {
+    await telegram.enviar("✅ <b>RJ Sports</b>\nOs avisos de novas encomendas vão chegar a esta conversa.");
+  } catch (err) {
+    throw erros.pedidoInvalido("O Telegram não aceitou a mensagem: " + err.message);
+  }
+  res.json({ ok: true });
+}));
+
 module.exports = router;

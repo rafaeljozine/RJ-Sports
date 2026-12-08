@@ -146,6 +146,7 @@ Para uma loja deste tamanho, os planos gratuitos chegam para começar.
 | `ADMIN_EMAIL` · `ADMIN_PASSWORD` | primeira conta do painel (palavra-passe com 12+ caracteres) |
 | `ADMIN_NOME` | opcional |
 | `SITE_URL` | opcional — sem ela usa o endereço de produção do Vercel |
+| `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHAT_ID` | opcional — avisos de novas encomendas e avaliações no Telegram (ver abaixo) |
 
 Para gerar o `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
@@ -164,6 +165,16 @@ Depois disso, cada `git push` publica de novo sozinho.
 - Entre em `/admin/login.html` e **mude a palavra-passe**.
 - Envie uma foto num produto. O endereço da foto começa por `https://…blob.vercel-storage.com`.
 - Faça uma encomenda de teste e apague-a no painel.
+
+### Avisos no Telegram
+
+1. No Telegram, fale com **@BotFather** → `/newbot` → escolha o nome. Guarde a chave (*token*) que ele dá.
+2. No Vercel, adicione `TELEGRAM_BOT_TOKEN` com essa chave e faça **Redeploy**.
+3. Abra o seu bot no Telegram e carregue em **Iniciar** (para receber num grupo, adicione o bot ao grupo e escreva lá uma mensagem).
+4. No painel → **Configurações → Avisos no Telegram** aparece o número da conversa. Adicione-o como `TELEGRAM_CHAT_ID` e faça **Redeploy**.
+5. Carregue em **Enviar mensagem de teste**.
+
+Cada encomenda nova e cada avaliação nova geram uma mensagem. Se o Telegram falhar, a encomenda fica feita na mesma.
 
 ### Domínio próprio (ex.: `rjsports.co.mz`)
 

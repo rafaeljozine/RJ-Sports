@@ -2,6 +2,7 @@
    RJ SPORTS — Admin: configurações
    - Dados da loja (aparecem no site)
    - Conta do administrador
+   - Avisos no Telegram (com o servidor)
    - Cópia de segurança e dados de exemplo
    ========================================================== */
 
@@ -61,6 +62,11 @@
     campo("confirmar", "Repetir nova", "", { tipo: "password", auto: "new-password", erro: "As palavras-passe não coincidem." }) +
     '</div><div><button type="submit" class="btn-adm btn-adm--primario">Alterar palavra-passe</button></div></form>' +
     "</div></section>" +
+
+    (RJSA.modoApi
+      ? '<section class="cartao" id="telegram"><div class="cartao__topo"><h2>Avisos no Telegram</h2><span class="campo__ajuda">Uma mensagem a cada nova encomenda ou avaliação</span></div>' +
+        '<div class="cartao__corpo" id="telegram-corpo"><p class="campo__ajuda" style="margin:0">A verificar…</p></div></section>'
+      : "") +
 
     '<section class="cartao" id="dados"><div class="cartao__topo"><h2>Dados do painel</h2></div><div class="cartao__corpo grelha-admin">' +
     (RJSA.modoApi
@@ -248,6 +254,57 @@
     };
     leitor.readAsText(ficheiro);
     ev.target.value = "";
+  });
+
+  /* ---------- Telegram ---------- */
+  function desenharTelegram(t) {
+    var corpo = document.getElementById("telegram-corpo");
+    if (!corpo) return;
+    var html;
+    if (t.token && t.chat) {
+      html = '<div class="alerta alerta--info" style="margin:0">' + ic.info + "<div><strong>Ligado</strong>" +
+        "As novas encomendas e avaliações são enviadas para o seu Telegram.</div></div>" +
+        '<div><button class="btn-adm" data-telegram-teste>Enviar mensagem de teste</button></div>';
+    } else if (!t.token) {
+      html = '<div class="alerta" style="margin:0">' + ic.aviso + "<div><strong>Ainda não está ligado</strong>" +
+        "No Vercel, em Settings → Environment Variables, adicione <code>TELEGRAM_BOT_TOKEN</code> com a chave dada pelo @BotFather e faça Redeploy.</div></div>";
+    } else if (t.erro) {
+      html = '<div class="alerta" style="margin:0">' + ic.aviso + "<div><strong>A chave do bot não funciona</strong>" + e(t.erro) +
+        " — confirme o valor de <code>TELEGRAM_BOT_TOKEN</code> no Vercel.</div></div>";
+    } else if (!(t.conversas || []).length) {
+      html = '<div class="alerta" style="margin:0">' + ic.aviso + "<div><strong>Falta um passo</strong>" +
+        "Abra o seu bot no Telegram, carregue em <b>Iniciar</b> (ou envie-lhe «olá») e depois atualize esta página.</div></div>" +
+        '<div><button class="btn-adm" data-telegram-atualizar>Atualizar</button></div>';
+    } else {
+      html = '<div class="alerta" style="margin:0">' + ic.aviso + "<div><strong>Falta um passo</strong>" +
+        "No Vercel, adicione a variável <code>TELEGRAM_CHAT_ID</code> com o número da conversa onde quer receber os avisos e faça Redeploy.</div></div>" +
+        '<div class="tabela-caixa"><table class="tabela"><thead><tr><th>Conversa</th><th>Tipo</th><th>TELEGRAM_CHAT_ID</th></tr></thead><tbody>' +
+        t.conversas.map(function (c) {
+          return "<tr><td>" + e(c.nome) + "</td><td>" + e(c.tipo) + "</td><td><code>" + e(c.id) + "</code></td></tr>";
+        }).join("") + "</tbody></table></div>";
+    }
+    corpo.className = "cartao__corpo grelha-admin";
+    corpo.innerHTML = html;
+  }
+
+  function carregarTelegram() {
+    RJS.api("/admin/telegram").then(desenharTelegram).catch(function (err) {
+      var corpo = document.getElementById("telegram-corpo");
+      if (corpo) corpo.innerHTML = '<p class="campo__ajuda" style="margin:0">' + e(err.message) + "</p>";
+    });
+  }
+  if (RJSA.modoApi) carregarTelegram();
+
+  conteudo.addEventListener("click", function (ev) {
+    if (ev.target.closest("[data-telegram-atualizar]")) carregarTelegram();
+    var teste = ev.target.closest("[data-telegram-teste]");
+    if (!teste) return;
+    teste.disabled = true;
+    RJS.api("/admin/telegram/teste", { metodo: "POST" }).then(function () {
+      RJSA.aviso("Mensagem enviada. Veja o seu Telegram.");
+    }).catch(function (err) {
+      RJSA.aviso(err.message, "erro");
+    }).then(function () { teste.disabled = false; });
   });
 
   // abrir na secção pedida (#conta, #dados)
