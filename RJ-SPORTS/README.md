@@ -149,7 +149,6 @@ Para uma loja deste tamanho, os planos gratuitos chegam para começar.
 | `ADMIN_NOME` | opcional |
 | `SITE_URL` | opcional — sem ela usa o endereço de produção do Vercel |
 | `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHAT_ID` | opcional — avisos de novas encomendas e avaliações no Telegram (ver abaixo) |
-| `CRON_SECRET` | opcional — liga o relatório semanal no Telegram (ver abaixo) |
 
 Para gerar o `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
@@ -179,7 +178,6 @@ Depois disso, cada `git push` publica de novo sozinho.
 
 Cada encomenda nova e cada avaliação nova geram uma mensagem. Se o Telegram falhar, a encomenda fica feita na mesma.
 
-**Relatório semanal:** todas as segundas às 08:00 (hora de Maputo) o Vercel chama `/api/cron/relatorio-semanal` (ver `crons` no `vercel.json`) e chega ao Telegram o resumo dos últimos 7 dias: encomendas, vendas, valor médio, lucro estimado, mais vendidos, avaliações, encomendas por confirmar e carrinhos abandonados. Para ligar, adicione no Vercel a variável `CRON_SECRET` (texto aleatório, ex.: o mesmo comando do `JWT_SECRET`) e faça **Redeploy**; sem ela a rota recusa tudo. No painel há também **Enviar relatório da semana agora**.
 
 ### Domínio próprio (ex.: `rjsports.co.mz`)
 

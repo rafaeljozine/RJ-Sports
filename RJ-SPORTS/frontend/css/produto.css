@@ -68,11 +68,12 @@
   transform: scale(1.6);
 }
 
-/* à direita, por baixo do botão de ampliar (o logótipo dos cartazes fica à esquerda) */
+/* em cima, à esquerda do botão de ampliar (o logótipo dos cartazes fica à esquerda) */
 .produto__imagem .cartao-produto__etiquetas {
-  top: 60px;
-  right: 12px;
-  left: auto;
+  top: 12px;
+  right: 58px;
+  left: 12px;
+  min-height: 38px;
 }
 
 /* ---------- Galeria (várias fotos) ---------- */

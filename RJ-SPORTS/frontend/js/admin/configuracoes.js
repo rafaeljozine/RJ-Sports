@@ -263,14 +263,8 @@
     var html;
     if (t.token && t.chat) {
       html = '<div class="alerta alerta--info" style="margin:0">' + ic.info + "<div><strong>Ligado</strong>" +
-        "As novas encomendas e avaliações são enviadas para o seu Telegram." +
-        (t.relatorioAutomatico
-          ? " Todas as segundas, às 8h, recebe também o relatório da semana."
-          : " Para receber o relatório da semana todas as segundas às 8h, adicione no Vercel a variável <code>CRON_SECRET</code> (um texto aleatório) e faça Redeploy.") +
-        "</div></div>" +
-        '<div style="display:flex;flex-wrap:wrap;gap:10px">' +
-        '<button class="btn-adm" data-telegram-teste>Enviar mensagem de teste</button>' +
-        '<button class="btn-adm" data-telegram-relatorio>Enviar relatório da semana agora</button></div>';
+        "As novas encomendas e avaliações são enviadas para o seu Telegram.</div></div>" +
+        '<div><button class="btn-adm" data-telegram-teste>Enviar mensagem de teste</button></div>';
     } else if (!t.token) {
       html = '<div class="alerta" style="margin:0">' + ic.aviso + "<div><strong>Ainda não está ligado</strong>" +
         "No Vercel, em Settings → Environment Variables, adicione <code>TELEGRAM_BOT_TOKEN</code> com a chave dada pelo @BotFather e faça Redeploy.</div></div>";
@@ -303,16 +297,6 @@
 
   conteudo.addEventListener("click", function (ev) {
     if (ev.target.closest("[data-telegram-atualizar]")) carregarTelegram();
-    var rel = ev.target.closest("[data-telegram-relatorio]");
-    if (rel) {
-      rel.disabled = true;
-      RJS.api("/admin/telegram/relatorio", { metodo: "POST" }).then(function () {
-        RJSA.aviso("Relatório enviado. Veja o seu Telegram.");
-      }).catch(function (err) {
-        RJSA.aviso(err.message, "erro");
-      }).then(function () { rel.disabled = false; });
-      return;
-    }
     var teste = ev.target.closest("[data-telegram-teste]");
     if (!teste) return;
     teste.disabled = true;

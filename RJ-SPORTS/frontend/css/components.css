@@ -253,16 +253,21 @@
   text-transform: uppercase;
 }
 
-/* selos à DIREITA, por baixo do coração: as fotos/cartazes têm o logótipo à esquerda */
+/* selos em cima, à ESQUERDA do coração (os cartazes têm o logótipo do lado esquerdo) */
 .cartao-produto__etiquetas {
   position: absolute;
-  top: 54px;
-  right: 10px;
+  top: 10px;
+  right: 52px;
+  left: 10px;
   z-index: 2;
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  flex-direction: row-reverse; /* o −% fica encostado ao coração */
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: center;
   gap: 6px;
+  min-height: 36px;
+  pointer-events: none;
 }
 
 .cartao-produto__prazo {
