@@ -57,6 +57,8 @@
       '    <a href="index.html" class="logotipo" aria-label="RJ Sports — início">R<span>J.</span>Sports</a>' +
       '    <div class="cabecalho__acoes">' +
       '      <button class="icone-btn" data-pesquisa aria-label="Pesquisar" aria-expanded="false">' + ICONES.pesquisa + "</button>" +
+      '      <a class="icone-btn cabecalho__favoritos" href="favoritos.html" aria-label="Favoritos">' + RJS.iconeCoracao +
+      '        <span class="contador" data-contador-favoritos data-vazio="true">0</span></a>' +
       '      <button class="icone-btn" data-abrir="mini-carrinho" aria-label="Abrir carrinho">' + ICONES.saco +
       '        <span class="contador" data-contador data-vazio="true">0</span>' +
       "      </button>" +
@@ -78,7 +80,7 @@
       '  <div class="painel__topo"><span class="logotipo">R<span>J.</span>Sports</span>' +
       '    <button class="icone-btn" data-fechar aria-label="Fechar menu">' + ICONES.fechar + "</button></div>" +
       '  <div class="painel__corpo">' +
-      '    <nav class="menu-movel__links">' + htmlLinks() + '<a href="sobre.html">Sobre nós</a></nav>' +
+      '    <nav class="menu-movel__links">' + htmlLinks() + '<a href="favoritos.html">Favoritos</a><a href="sobre.html">Sobre nós</a></nav>' +
       '    <div class="menu-movel__info"><p>Pagamento na entrega em todo Moçambique.</p></div>' +
       "  </div>" +
       "</aside>" +
@@ -171,6 +173,16 @@
     }, { passive: true });
 
     document.addEventListener("carrinho:atualizado", atualizarCarrinho);
+
+    function atualizarFavoritos() {
+      var n = RJS.favoritos.lista().length;
+      document.querySelectorAll("[data-contador-favoritos]").forEach(function (c) {
+        c.textContent = n;
+        c.setAttribute("data-vazio", String(n === 0));
+      });
+    }
+    document.addEventListener("favoritos:atualizado", atualizarFavoritos);
+    atualizarFavoritos();
 
     /* Sugestões enquanto escreve (até 5 produtos + pesquisas relacionadas) */
     var campo = document.getElementById("campo-pesquisa");

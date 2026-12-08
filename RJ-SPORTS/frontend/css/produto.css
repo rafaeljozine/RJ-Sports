@@ -722,3 +722,142 @@ body.sem-rolar {
     padding-bottom: calc(var(--secao-espaco) + 70px);
   }
 }
+
+/* ---------- Título com ♡ e média das avaliações ---------- */
+.produto__titulo {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.produto__titulo h1 {
+  min-width: 0;
+}
+
+.favorito--produto {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cor-borda);
+  background: #fff;
+}
+
+.produto__avaliacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 8px;
+  font-size: 0.875rem;
+  color: var(--cor-texto-suave);
+}
+
+.produto__avaliacao:hover span {
+  text-decoration: underline;
+}
+
+/* ---------- Secção de avaliações ---------- */
+.avaliacoes {
+  margin-top: var(--secao-espaco);
+}
+
+.avaliacoes[hidden] {
+  display: none;
+}
+
+.avaliacoes__corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+
+.avaliacoes__media {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.avaliacoes__media strong {
+  font-family: var(--fonte-titulo);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.avaliacoes__media .estrela {
+  width: 20px;
+  height: 20px;
+}
+
+.avaliacoes__media span:last-child {
+  color: var(--cor-texto-suave);
+  font-size: 0.8125rem;
+}
+
+.avaliacoes__barras {
+  display: grid;
+  gap: 6px;
+}
+
+.avaliacoes__barra {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 24px;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8125rem;
+}
+
+.avaliacoes__trilho {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--cor-fundo-alt);
+}
+
+.avaliacoes__cheio {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: #f5a524;
+}
+
+.avaliacoes__lista {
+  display: grid;
+  gap: 16px;
+}
+
+.avaliacao {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.avaliacao__topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  font-size: 0.875rem;
+}
+
+.avaliacao__verificada {
+  color: var(--cor-sucesso);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.avaliacao time {
+  margin-left: auto;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+}
+
+.avaliacao p {
+  margin: 8px 0 0;
+  line-height: 1.55;
+}
+
+@media (max-width: 900px) {
+  .avaliacoes__corpo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

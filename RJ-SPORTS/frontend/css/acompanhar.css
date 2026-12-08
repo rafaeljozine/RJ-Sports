@@ -403,3 +403,146 @@
     padding: 0;
   }
 }
+
+/* ---------- Avaliar produtos de uma encomenda entregue ---------- */
+.resultado__artigo {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.avaliar__abrir {
+  flex-basis: 100%;
+  justify-self: start;
+  width: fit-content;
+  padding: 6px 12px;
+  border: 1px solid var(--cor-destaque);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--cor-destaque);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.avaliar__abrir:hover {
+  background: var(--cor-destaque);
+  color: #fff;
+}
+
+.avaliar__feito {
+  flex-basis: 100%;
+  color: var(--cor-sucesso);
+  font-size: 0.8125rem;
+  font-weight: 600 !important;
+}
+
+.avaliar__convite {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--cor-destaque);
+  background: var(--cor-fundo-alt);
+  font-size: 0.875rem;
+}
+
+.avaliar {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+}
+
+.avaliar h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.avaliar label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.avaliar textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  font: inherit;
+  resize: vertical;
+}
+
+/* estrelas clicáveis: no HTML vão de 5 para 1; ao contrário ficam 1 → 5
+   e "input:checked ~ label" acende a escolhida e as anteriores */
+.avaliar__estrelas {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.avaliar__estrelas legend {
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.avaliar__estrelas-linha {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.avaliar__estrelas input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.avaliar__estrelas label {
+  color: #d9d6cf;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.avaliar__estrelas input:checked ~ label,
+.avaliar__estrelas label:hover,
+.avaliar__estrelas label:hover ~ label {
+  color: #f5a524;
+}
+
+.avaliar__estrelas input:focus-visible + label {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.avaliar__nota {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.75rem;
+}
+
+.avaliar__erro {
+  margin: 0;
+  color: #d0021b;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.avaliar__botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.avaliar__obrigado {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--raio);
+  background: #ecfdf3;
+  color: var(--cor-sucesso);
+  font-weight: 600;
+}

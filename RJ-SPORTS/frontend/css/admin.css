@@ -1820,3 +1820,27 @@ body.admin {
   background: #fff;
   cursor: pointer;
 }
+
+/* Avaliações no painel */
+.avaliacao-admin__estrelas {
+  color: #f5a524;
+  font-size: 0.9375rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.avaliacao-admin__vazias {
+  color: #d9d6cf;
+}
+
+.avaliacao-admin__texto {
+  max-width: 420px;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.acoes-tabela {
+  white-space: nowrap;
+  text-align: right;
+}

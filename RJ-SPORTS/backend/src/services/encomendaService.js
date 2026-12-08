@@ -109,6 +109,9 @@ async function criarDoCheckout(dados) {
     include: INCLUIR
   });
 
+  // encomendou: o carrinho abandonado deste telefone deixa de fazer sentido
+  require("./carrinhoService").remover(telefone).catch(() => {});
+
   return encomendaParaApi(encomenda, { publico: true });
 }
 
@@ -122,7 +125,9 @@ async function consultarPublica(numero, telefone) {
   if (!enc || normalizarTelefone(enc.clienteTelefone) !== tel) {
     throw erros.naoEncontrado("Encomenda não encontrada. Confirme o número e o telefone.");
   }
-  return encomendaParaApi(enc, { publico: true });
+  const resposta = encomendaParaApi(enc, { publico: true });
+  if (enc.estado === "Entregue") resposta.avaliados = await require("./avaliacaoService").avaliadosDaEncomenda(numero);
+  return resposta;
 }
 
 async function listar() {

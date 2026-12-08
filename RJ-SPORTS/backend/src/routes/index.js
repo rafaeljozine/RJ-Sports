@@ -19,6 +19,7 @@ router.use(require("./authRoutes"));
 router.use(require("./produtoRoutes"));
 router.use(require("./categoriaRoutes"));
 router.use(require("./encomendaRoutes"));
+router.use(require("./avaliacaoRoutes"));
 router.use(require("./clienteRoutes"));
 router.use(require("./fornecedorRoutes"));
 router.use(require("./entregaRoutes"));

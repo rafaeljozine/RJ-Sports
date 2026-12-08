@@ -170,3 +170,33 @@ model LimitePedido {
 
   @@index([expiraEm])
 }
+
+// Avaliações de clientes: só de quem recebeu o produto (encomenda Entregue),
+// verificado pelo número da encomenda + telefone. Uma por produto e encomenda.
+model Avaliacao {
+  id              Int      @id @default(autoincrement())
+  produtoId       String
+  encomendaNumero String
+  nome            String // nome curto mostrado na loja (ex.: "Ana M.")
+  estrelas        Int
+  comentario      String?
+  visivel         Boolean  @default(true)
+  criadaEm        DateTime @default(now())
+
+  @@unique([produtoId, encomendaNumero])
+  @@index([produtoId, visivel])
+}
+
+// Carrinhos abandonados: só guardados com autorização do cliente no checkout;
+// apagados quando ele encomenda ou ao fim de 30 dias.
+model CarrinhoAbandonado {
+  telefone     String   @id // 9 algarismos (ex.: 841234567)
+  nome         String
+  itens        String // JSON: [{ id, nome, tamanho, cor, quantidade, preco }]
+  total        Int
+  estado       String   @default("aberto") // aberto | contactado
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @default(now())
+
+  @@index([atualizadoEm])
+}

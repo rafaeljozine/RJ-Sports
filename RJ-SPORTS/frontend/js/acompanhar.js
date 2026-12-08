@@ -68,7 +68,11 @@
   }
 
   /** Mostra a encomenda (ou "não encontrada") */
+  // a encomenda aberta agora (para enviar as avaliações)
+  var consulta = { numero: "", telefone: "" };
+
   function mostrar(numero, telefone) {
+    consulta = { numero: numero, telefone: telefone };
     resultado.setAttribute("aria-busy", "true");
     return procurarEncomenda(numero, telefone).then(function (enc) {
       if (enc) desenharEncomenda(enc);
@@ -119,9 +123,20 @@
         "<strong>" + s.nome + "</strong><span>" + s.texto + "</span></div>";
     }).join("");
 
+    // Entregue: cada produto pode ser avaliado (uma vez)
+    var podeAvaliar = RJS.modoApi && enc.estado === "Entregue";
+    var avaliados = enc.avaliados || [];
+    var vistos = {};
     var artigos = (enc.itens || []).map(function (i) {
+      var botao = "";
+      if (podeAvaliar && i.id && !vistos[i.id]) {
+        vistos[i.id] = true;
+        botao = avaliados.indexOf(i.id) > -1
+          ? '<span class="avaliar__feito">✓ Avaliado</span>'
+          : '<button type="button" class="avaliar__abrir" data-avaliar="' + e(i.id) + '" data-nome="' + e(i.nome) + '">Avaliar</button>';
+      }
       return '<div class="resultado__artigo"><span>' + e(i.quantidade + "x " + i.nome + (i.tamanho || i.cor ? " (" + RJS.textoVariante(i.tamanho, i.cor) + ")" : "")) +
-        "</span><span>" + RJS.formatarPreco(i.subtotal) + "</span></div>";
+        "</span><span>" + RJS.formatarPreco(i.subtotal) + "</span>" + botao + "</div>";
     }).join("");
 
     resultado.innerHTML =
@@ -135,6 +150,10 @@
       "    <div>" +
       "      <h3>Artigos</h3>" +
       '      <div class="resultado__artigos">' + artigos + "</div>" +
+      (podeAvaliar && (enc.itens || []).some(function (i) { return i.id && avaliados.indexOf(i.id) === -1; })
+        ? '<p class="avaliar__convite">Já recebeu a encomenda. Conte aos outros clientes o que achou!</p>'
+        : "") +
+      '      <div id="caixa-avaliar"></div>' +
       (enc.desconto ? '      <div class="resultado__total resultado__total--desconto"><span>Desconto (' + e(enc.codigoDesconto || "código") + ")</span><span>− " + RJS.formatarPreco(enc.desconto) + "</span></div>" : "") +
       '      <div class="resultado__total"><span>Total (+ entrega)</span><span>' + RJS.formatarPreco(enc.total) + "</span></div>" +
       "    </div>" +
@@ -211,6 +230,68 @@
     document.getElementById("telefone").value = (enc.cliente.telefone || "").replace("+258 ", "");
     form.querySelectorAll(".campo.invalido").forEach(function (c) { c.classList.remove("invalido"); });
     mostrar(enc.numero, normalizarTelefone(enc.cliente.telefone));
+  });
+
+  /* ---------- Avaliar um produto ---------- */
+  resultado.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-avaliar]");
+    if (!b) return;
+    var caixa = document.getElementById("caixa-avaliar");
+    var id = b.getAttribute("data-avaliar");
+    caixa.innerHTML =
+      '<form class="avaliar" id="form-avaliar" novalidate>' +
+      '<h3>Avaliar: ' + e(b.getAttribute("data-nome")) + "</h3>" +
+      '<fieldset class="avaliar__estrelas"><legend>Quantas estrelas?</legend><div class="avaliar__estrelas-linha">' +
+      [5, 4, 3, 2, 1].map(function (n) {
+        return '<input type="radio" name="estrelas" id="est-' + n + '" value="' + n + '">' +
+          '<label for="est-' + n + '" title="' + n + (n === 1 ? " estrela" : " estrelas") + '">★<span class="visualmente-oculto">' + n + " de 5</span></label>";
+      }).join("") + "</div></fieldset>" +
+      '<label for="avaliar-comentario">Comentário <span class="opcional">(opcional)</span></label>' +
+      '<textarea id="avaliar-comentario" maxlength="600" rows="4" placeholder="Qualidade, tamanho, entrega…"></textarea>' +
+      '<p class="avaliar__nota">Aparece na loja com o seu primeiro nome e a inicial do apelido.</p>' +
+      '<p class="avaliar__erro" id="avaliar-erro" role="alert" hidden></p>' +
+      '<div class="avaliar__botoes"><button type="submit" class="btn btn--destaque">Publicar avaliação</button>' +
+      '<button type="button" class="btn btn--contorno" data-cancelar-avaliacao>Cancelar</button></div>' +
+      "</form>";
+    RJS.prepararProtecao();
+    caixa.scrollIntoView({ behavior: "smooth", block: "center" });
+
+    var form = document.getElementById("form-avaliar");
+    form.addEventListener("submit", function (evt) {
+      evt.preventDefault();
+      var escolhida = form.querySelector('input[name="estrelas"]:checked');
+      var erro = document.getElementById("avaliar-erro");
+      if (!escolhida) {
+        erro.textContent = "Escolha de 1 a 5 estrelas.";
+        erro.hidden = false;
+        return;
+      }
+      var botao = form.querySelector('button[type="submit"]');
+      botao.disabled = true;
+      botao.textContent = "A publicar…";
+      RJS.api("/avaliacoes", {
+        metodo: "POST",
+        protegido: true,
+        corpo: {
+          numero: consulta.numero,
+          telefone: consulta.telefone,
+          produtoId: id,
+          estrelas: Number(escolhida.value),
+          comentario: document.getElementById("avaliar-comentario").value.trim()
+        }
+      }).then(function () {
+        caixa.innerHTML = '<p class="avaliar__obrigado">Obrigado pela sua avaliação! Já aparece na página do produto.</p>';
+        b.outerHTML = '<span class="avaliar__feito">✓ Avaliado</span>';
+      }).catch(function (falha) {
+        botao.disabled = false;
+        botao.textContent = "Publicar avaliação";
+        erro.textContent = falha.message;
+        erro.hidden = false;
+      });
+    });
+    form.querySelector("[data-cancelar-avaliacao]").addEventListener("click", function () {
+      caixa.innerHTML = "";
+    });
   });
 
   /* ---------- Arranque ---------- */

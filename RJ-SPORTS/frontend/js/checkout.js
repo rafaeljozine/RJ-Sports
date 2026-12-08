@@ -306,6 +306,10 @@
       '      <p class="pagamento__nota">Não paga nada agora. Escolha apenas como prefere pagar quando receber.</p>' +
       "    </section>" +
 
+      (RJS.modoApi
+        ? '    <label class="checkout__lembrar"><input type="checkbox" id="contactar-carrinho"' + (rascunho && rascunho.contactar ? " checked" : "") + '>' +
+          ' Se eu não terminar a encomenda, a RJ Sports pode contactar-me pelo WhatsApp sobre este carrinho</label>'
+        : "") +
       '    <label class="checkout__lembrar"><input type="checkbox" id="lembrar-dados"' + (lembrar ? " checked" : "") + '>' +
       ' Guardar os meus dados neste dispositivo para a próxima encomenda</label>' +
       '    <div class="checkout__enviar">' +
@@ -319,6 +323,49 @@
     ligarFormulario();
     ligarCupao();
     RJS.prepararProtecao();
+    ligarCarrinhoAbandonado();
+  }
+
+  /* ---------- Carrinho abandonado (só com autorização) ----------
+     Com a caixa marcada e nome + telefone válidos, o carrinho fica
+     guardado na loja; ao desmarcar, é apagado. Encomendar apaga-o. */
+  var carrinhoEnviado = false;
+  var esperaCarrinho = null;
+  function sincronizarCarrinho() {
+    clearTimeout(esperaCarrinho);
+    esperaCarrinho = setTimeout(function () {
+      var caixa = document.getElementById("contactar-carrinho");
+      if (!caixa || !RJS.modoApi) return;
+      var tel = normalizarTelefone(valor("telefone"));
+      var nome = valor("nome");
+      if (caixa.checked && tel && nome.length >= 3 && RJS.carrinho.linhas().length) {
+        RJS.api("/carrinhos", {
+          metodo: "POST",
+          protegido: true,
+          corpo: {
+            nome: nome,
+            telefone: tel,
+            consentimento: true,
+            itens: RJS.carrinho.linhas().map(function (l) {
+              return { id: l.produto.id, tamanho: l.tamanho || "", cor: l.cor || "", quantidade: l.quantidade };
+            })
+          }
+        }).then(function () { carrinhoEnviado = true; }).catch(function () { /* tenta de novo na próxima alteração */ });
+      } else if (!caixa.checked && carrinhoEnviado && tel) {
+        RJS.api("/carrinhos/remover", { metodo: "POST", protegido: true, corpo: { telefone: tel } })
+          .then(function () { carrinhoEnviado = false; }).catch(function () {});
+      }
+    }, 1200);
+  }
+  function ligarCarrinhoAbandonado() {
+    var caixa = document.getElementById("contactar-carrinho");
+    if (!caixa) return;
+    caixa.addEventListener("change", sincronizarCarrinho);
+    ["nome", "telefone"].forEach(function (id) {
+      var campo = document.getElementById(id);
+      if (campo) campo.addEventListener("change", sincronizarCarrinho);
+    });
+    if (caixa.checked) sincronizarCarrinho();
   }
 
   function valorArmadilha() {
@@ -609,6 +656,7 @@
     });
     rascunho.pagamento = (document.querySelector('input[name="pagamento"]:checked') || {}).value;
     rascunho.lembrar = !!(document.getElementById("lembrar-dados") || {}).checked;
+    rascunho.contactar = !!(document.getElementById("contactar-carrinho") || {}).checked;
     desenharFormulario();
     var campo = document.getElementById("codigo-desconto");
     if (campo && textoEscrito) campo.value = textoEscrito;

@@ -45,6 +45,31 @@ const validarDesconto = z.object({
   subtotal: inteiro
 });
 
+/* ---------- Avaliações e carrinhos (loja) ---------- */
+const avaliacao = z.object({
+  numero: z.string().trim().regex(/^RJS-\d{6}$/, "Número de encomenda inválido."),
+  telefone: texto(20),
+  produtoId: idTexto,
+  estrelas: z.number().int().min(1, "Escolha de 1 a 5 estrelas.").max(5),
+  comentario: textoOpcional(600)
+});
+
+const carrinho = z.object({
+  nome: texto(120).min(2),
+  telefone: texto(20),
+  consentimento: z.literal(true, { message: "Falta a autorização de contacto." }),
+  itens: z.array(z.object({
+    id: idTexto,
+    tamanho: textoOpcional(10),
+    cor: textoOpcional(30),
+    quantidade: z.number().int().min(1).max(20)
+  })).min(1).max(30)
+});
+
+const carrinhoRemover = z.object({ telefone: texto(20) });
+const visibilidade = z.object({ visivel: z.boolean() });
+const estadoCarrinho = z.object({ estado: z.enum(["aberto", "contactado"]) });
+
 /* ---------- Autenticação ---------- */
 const login = z.object({
   email: z.string().trim().toLowerCase().email().max(160),
@@ -159,6 +184,6 @@ const loja = z.object({
 
 module.exports = {
   ESTADOS, PAGAMENTOS, PROVINCIAS,
-  checkout, validarDesconto, login, conta, palavraPasse,
+  checkout, validarDesconto, avaliacao, carrinho, carrinhoRemover, visibilidade, estadoCarrinho, login, conta, palavraPasse,
   produto, categoria, fornecedor, zona, campanha, despesa, atualizarEncomenda, loja
 };

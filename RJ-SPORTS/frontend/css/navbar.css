@@ -480,3 +480,29 @@
     justify-self: center;
   }
 }
+
+/* ♡ do cabeçalho (o contador só aparece com favoritos) */
+.cabecalho__favoritos {
+  position: relative;
+}
+
+/* Telemóveis estreitos: menu + logótipo + 3 ícones (pesquisa, ♡, carrinho)
+   têm de caber sem alargar a página */
+@media (max-width: 480px) {
+  .cabecalho__interior {
+    column-gap: 8px;
+  }
+
+  .cabecalho .icone-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .cabecalho__acoes {
+    gap: 0;
+  }
+
+  .logotipo {
+    font-size: 1.25rem;
+  }
+}

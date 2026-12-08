@@ -142,7 +142,12 @@
 
     '  <div class="produto__info">' +
     (categoria ? '<a class="produto__categoria" href="loja.html?c=' + categoria.id + '">' + e(categoria.nome) + "</a>" : "") +
-    "    <h1>" + e(p.nome) + "</h1>" +
+    '    <div class="produto__titulo"><h1>' + e(p.nome) + "</h1>" + RJS.botaoFavorito(p, "favorito--produto") + "</div>" +
+    (p.avaliacao && p.avaliacao.total
+      ? '<a class="produto__avaliacao" href="#avaliacoes">' + RJS.htmlEstrelas(p.avaliacao.media) +
+        "<strong>" + RJS.formatarMedia(p.avaliacao.media) + "</strong>" +
+        "<span>(" + p.avaliacao.total + (p.avaliacao.total === 1 ? " avaliação" : " avaliações") + ")</span></a>"
+      : "") +
     htmlPublico() +
     '    <div class="preco produto__preco' + (emPromo ? " preco--promo" : "") + '">' +
     '      <span class="preco__atual">' + RJS.formatarPreco(p.preco) + "</span>" +
@@ -426,6 +431,38 @@
   var mesmos = RJS.produtos.filter(function (x) { return x.id !== p.id && x.categoria === p.categoria; });
   var outros = RJS.produtos.filter(function (x) { return x.id !== p.id && x.categoria !== p.categoria; });
   var relacionados = mesmos.concat(outros).slice(0, 4);
+
+  /* ---------- Avaliações (só com o servidor) ---------- */
+  var caixaAval = document.getElementById("avaliacoes");
+  if (caixaAval && RJS.modoApi) {
+    RJS.api("/produtos/" + encodeURIComponent(p.id) + "/avaliacoes").then(function (lista) {
+      if (!lista || !lista.length) return;
+      var media = lista.reduce(function (s, a) { return s + a.estrelas; }, 0) / lista.length;
+      var contagem = [5, 4, 3, 2, 1].map(function (n) {
+        var q = lista.filter(function (a) { return a.estrelas === n; }).length;
+        return '<div class="avaliacoes__barra"><span>' + n + " ★</span>" +
+          '<span class="avaliacoes__trilho"><span class="avaliacoes__cheio" data-largura="' + Math.round((q / lista.length) * 100) + '"></span></span>' +
+          "<span>" + q + "</span></div>";
+      }).join("");
+      document.getElementById("avaliacoes-resumo").innerHTML =
+        '<div class="avaliacoes__media"><strong>' + RJS.formatarMedia(media) + "</strong>" + RJS.htmlEstrelas(media) +
+        "<span>" + lista.length + (lista.length === 1 ? " avaliação" : " avaliações") + " de clientes que receberam o produto</span></div>" +
+        '<div class="avaliacoes__barras">' + contagem + "</div>";
+      document.getElementById("avaliacoes-lista").innerHTML = lista.map(function (a) {
+        return '<article class="avaliacao">' +
+          '<div class="avaliacao__topo">' + RJS.htmlEstrelas(a.estrelas) +
+          '<span class="visualmente-oculto">' + a.estrelas + " de 5 estrelas</span>" +
+          "<strong>" + e(a.nome) + "</strong>" +
+          '<span class="avaliacao__verificada">✓ Compra verificada</span>' +
+          '<time datetime="' + e(a.data) + '">' + new Date(a.data).toLocaleDateString("pt-PT", { day: "numeric", month: "short", year: "numeric" }) + "</time></div>" +
+          (a.comentario ? "<p>" + e(a.comentario) + "</p>" : "") +
+          "</article>";
+      }).join("");
+      caixaAval.querySelectorAll(".avaliacoes__cheio[data-largura]").forEach(function (s) { s.style.width = s.getAttribute("data-largura") + "%"; });
+      RJS.pintarEstrelas(caixaAval);
+      caixaAval.hidden = false;
+    }).catch(function () { /* sem avaliações: a secção fica escondida */ });
+  }
   if (relacionados.length) {
     document.getElementById("grelha-relacionados").innerHTML = relacionados.map(RJS.cartaoProduto).join("");
     document.getElementById("relacionados").hidden = false;

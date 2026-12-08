@@ -760,3 +760,90 @@ RJS.resumoDescricao = function (texto, maximo) {
   if (primeiro.length > maximo) primeiro = primeiro.slice(0, maximo).replace(/\s+\S*$/, "") + "…";
   return primeiro;
 };
+
+/* ==========================================================
+   FAVORITOS (♡) — guardados só neste telemóvel/computador,
+   sem conta. Lista de ids em localStorage "rjs_favoritos".
+   ========================================================== */
+RJS.favoritos = (function () {
+  var CHAVE = "rjs_favoritos";
+  function ler() {
+    try {
+      var v = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+      return Array.isArray(v) ? v : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function gravar(lista) {
+    try { localStorage.setItem(CHAVE, JSON.stringify(lista)); } catch (e) { /* sem armazenamento */ }
+    document.dispatchEvent(new CustomEvent("favoritos:atualizado"));
+  }
+  return {
+    /** ids dos favoritos que ainda existem na loja */
+    lista: function () {
+      return ler().filter(function (id) { return RJS.obterProduto(id); });
+    },
+    tem: function (id) { return ler().indexOf(id) > -1; },
+    alternar: function (id) {
+      var lista = ler();
+      var i = lista.indexOf(id);
+      if (i > -1) lista.splice(i, 1); else lista.unshift(id);
+      gravar(lista.slice(0, 100));
+      return i === -1;
+    }
+  };
+})();
+
+var CORACAO = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.6 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2Z"/></svg>';
+RJS.iconeCoracao = CORACAO;
+
+/** Botão ♡ de um produto (no cartão ou na página do produto) */
+RJS.botaoFavorito = function (p, classe) {
+  var ativo = RJS.favoritos.tem(p.id);
+  return '<button type="button" class="favorito ' + (classe || "") + (ativo ? " ativo" : "") + '" data-favorito="' + RJS.escapar(p.id) + '"' +
+    ' aria-pressed="' + ativo + '" aria-label="' + (ativo ? "Tirar dos favoritos" : "Guardar nos favoritos") + ": " + RJS.escapar(p.nome) + '">' +
+    CORACAO + "</button>";
+};
+
+/* Clique em qualquer ♡ da página: guarda/tira e atualiza todos os botões do produto */
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest && ev.target.closest("[data-favorito]");
+  if (!b) return;
+  ev.preventDefault();
+  var id = b.getAttribute("data-favorito");
+  var agora = RJS.favoritos.alternar(id);
+  var p = RJS.obterProduto(id);
+  document.querySelectorAll('[data-favorito="' + id.replace(/"/g, "") + '"]').forEach(function (x) {
+    x.classList.toggle("ativo", agora);
+    x.setAttribute("aria-pressed", String(agora));
+    x.setAttribute("aria-label", (agora ? "Tirar dos favoritos" : "Guardar nos favoritos") + ": " + (p ? p.nome : ""));
+  });
+  if (RJS.aviso) RJS.aviso(agora ? "Guardado nos favoritos ♡" : "Retirado dos favoritos");
+});
+
+/* ==========================================================
+   ESTRELAS DAS AVALIAÇÕES
+   ========================================================== */
+/** ★★★★☆ com meias estrelas (só desenho; o texto acessível vai à parte) */
+RJS.htmlEstrelas = function (media) {
+  var html = '<span class="estrelas" aria-hidden="true">';
+  for (var i = 1; i <= 5; i++) {
+    var cheio = media >= i ? 100 : media > i - 1 ? Math.round((media - (i - 1)) * 100) : 0;
+    html += '<span class="estrela"><span class="estrela__cheia" data-largura="' + cheio + '"></span></span>';
+  }
+  return html + "</span>";
+};
+
+/** Pinta as meias estrelas (larguras definidas por JS, sem estilos no HTML) */
+RJS.pintarEstrelas = function (raiz) {
+  (raiz || document).querySelectorAll(".estrela__cheia[data-largura]").forEach(function (s) {
+    s.style.width = s.getAttribute("data-largura") + "%";
+    s.removeAttribute("data-largura");
+  });
+};
+
+/** "4,7" */
+RJS.formatarMedia = function (media) {
+  return (Math.round(media * 10) / 10).toFixed(1).replace(".", ",");
+};

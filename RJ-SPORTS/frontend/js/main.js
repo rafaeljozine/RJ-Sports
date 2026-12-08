@@ -50,11 +50,17 @@
       '    <img' + RJS.atributosImagem(p.imagem, "(max-width: 600px) 50vw, (max-width: 1024px) 33vw, 25vw") +
       ' alt="' + e(p.nome) + '" loading="lazy" decoding="async" data-falha="remover">' +
       '    <div class="cartao-produto__etiquetas">' + etiquetas + "</div>" +
+      RJS.botaoFavorito(p, "favorito--cartao") +
       botao +
       "  </div>" +
       '  <div class="cartao-produto__info">' +
       (categoria ? '<div class="cartao-produto__categoria">' + e(categoria.nome) + "</div>" : "") +
       '    <h3 class="cartao-produto__nome"><a href="' + url + '">' + e(p.nome) + "</a></h3>" +
+      (p.avaliacao && p.avaliacao.total
+        ? '<div class="cartao-produto__avaliacao">' + RJS.htmlEstrelas(p.avaliacao.media) +
+          '<span class="visualmente-oculto">' + RJS.formatarMedia(p.avaliacao.media) + " de 5 estrelas, </span>" +
+          "<span>(" + p.avaliacao.total + ")</span></div>"
+        : "") +
       '    <div class="preco' + (emPromo ? " preco--promo" : "") + '">' +
       '      <span class="preco__atual">' + RJS.formatarPreco(p.preco) + "</span>" +
       (emPromo ? '<span class="preco__antigo">' + RJS.formatarPreco(p.precoAntigo) + "</span>" : "") +
@@ -183,3 +189,9 @@
     montarRodape();
   }
 })();
+
+/* as estrelas dos cartões desenhados a qualquer momento */
+if ("MutationObserver" in window) {
+  new MutationObserver(function () { RJS.pintarEstrelas(); }).observe(document.body, { childList: true, subtree: true });
+}
+RJS.pintarEstrelas();
