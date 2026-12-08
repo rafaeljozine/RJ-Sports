@@ -31,7 +31,8 @@
     antes: function () {
       var produtosPromo = db.produtos.filter(function (p) { return p.precoAntigo && p.precoAntigo > p.preco; }).length;
       return '<div class="alerta alerta--info">' + ic.info +
-        "<div><strong>Promoções e códigos</strong>Para pôr um produto em promoção na loja, edite-o e preencha o “Preço antigo” — há " +
+        "<div><strong>Promoções e códigos</strong>Para uma promoção com prazo (ex.: −20% até domingo), use a página <a href=\"promocoes.html\">Promoções</a>. " +
+        "Para um desconto permanente num produto, edite-o e preencha o “Preço antigo” — há " +
         produtosPromo + ' produto(s) em promoção agora (<a href="produtos.html">ver produtos</a>). ' +
         "Os clientes escrevem o código no checkout: o desconto só é aceite com a campanha ligada, dentro das datas e acima da compra mínima, e fica registado na encomenda.</div></div>";
     },

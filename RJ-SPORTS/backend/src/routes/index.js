@@ -24,7 +24,9 @@ router.use(require("./clienteRoutes"));
 router.use(require("./fornecedorRoutes"));
 router.use(require("./entregaRoutes"));
 router.use(require("./campanhaRoutes"));
+router.use(require("./promocaoRoutes"));
 router.use(require("./financeiroRoutes"));
 router.use(require("./adminRoutes"));
+router.use(require("./cronRoutes"));
 
 module.exports = router;

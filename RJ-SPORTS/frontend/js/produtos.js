@@ -847,3 +847,39 @@ RJS.pintarEstrelas = function (raiz) {
 RJS.formatarMedia = function (media) {
   return (Math.round(media * 10) / 10).toFixed(1).replace(".", ",");
 };
+
+/* ==========================================================
+   PROMOÇÕES COM PRAZO
+   O servidor já envia o preço com desconto; aqui só se mostra
+   quanto tempo falta (p.promocao.fim).
+   ========================================================== */
+RJS.textoPrazoPromo = function (fimIso) {
+  var fim = new Date(fimIso);
+  var falta = fim.getTime() - Date.now();
+  if (!(falta > 0)) return "";
+  var horas = falta / 3600000;
+  if (horas < 1) return "Termina em " + Math.max(1, Math.ceil(falta / 60000)) + " min";
+  if (horas < 24) return "Termina em " + Math.ceil(horas) + " h";
+  var dia = fim.toLocaleDateString("pt-PT", { weekday: "long" });
+  var hora = fim.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" });
+  if (horas < 7 * 24) return "Até " + dia + ", " + hora;
+  return "Até " + fim.toLocaleDateString("pt-PT", { day: "numeric", month: "long" });
+};
+
+/** Contagem decrescente: "2 d 04 h 12 min 33 s" */
+RJS.contagemPromo = function (fimIso) {
+  var s = Math.max(0, Math.floor((new Date(fimIso).getTime() - Date.now()) / 1000));
+  var d = Math.floor(s / 86400);
+  var h = Math.floor((s % 86400) / 3600);
+  var m = Math.floor((s % 3600) / 60);
+  var p = function (n) { return String(n).padStart(2, "0"); };
+  return (d ? d + " d " : "") + p(h) + " h " + p(m) + " min " + p(s % 60) + " s";
+};
+
+RJS.iconeRelogio = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>';
+
+// atualiza as contagens decrescentes visíveis (página do produto)
+setInterval(function () {
+  var els = document.querySelectorAll("[data-contagem]");
+  for (var i = 0; i < els.length; i++) els[i].textContent = RJS.contagemPromo(els[i].getAttribute("data-contagem"));
+}, 1000);

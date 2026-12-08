@@ -24,6 +24,29 @@
     return true;
   }
 
+  /** Página "Acompanhar encomenda" já com o número preenchido */
+  function linkAcompanhar(enc) {
+    var base = /^https?:/.test(location.protocol) ? location.origin : "";
+    return base ? base + "/acompanhar.html?n=" + encodeURIComponent(enc.numero) : "";
+  }
+
+  /**
+   * Depois de mudar o estado: propõe avisar o cliente no WhatsApp
+   * com a mensagem já escrita (abre o WhatsApp; o envio é feito por si).
+   */
+  function proporAvisoCliente(enc) {
+    if (enc.estado === "Recebida") return;
+    var texto = mensagemCliente(enc);
+    RJSA.confirmar({
+      titulo: "Avisar " + ((enc.cliente.nome || "o cliente").split(" ")[0]) + "?",
+      texto: "A encomenda " + enc.numero + " passou a " + enc.estado + ". Esta mensagem abre no WhatsApp, pronta a enviar:",
+      previa: texto,
+      botao: "Abrir no WhatsApp"
+    }).then(function (sim) {
+      if (sim) window.open(RJSA.linkWhatsapp(enc.cliente.telefone, texto), "_blank", "noopener");
+    });
+  }
+
   function mensagemCliente(enc) {
     var c = enc.cliente;
     var primeiro = (c.nome || "").split(" ")[0];
@@ -32,9 +55,15 @@
     }).join("\n");
     var taxa = enc.taxaEntrega != null ? RJSA.preco(enc.taxaEntrega) : "a confirmar";
     var totalFinal = RJSA.preco(enc.total + (Number(enc.taxaEntrega) || 0));
+    var pagamento = enc.pagamento;
+    var acompanhar = linkAcompanhar(enc);
+    var seguir = acompanhar ? "\n\nAcompanhe aqui: " + acompanhar : "";
     switch (enc.estado) {
+      case "Confirmada":
+        return "Olá " + primeiro + "! A sua encomenda " + enc.numero + " na RJ Sports está confirmada e já estamos a prepará-la. " +
+          "Avisamos quando sair para entrega. Total a pagar na entrega: " + totalFinal + " (" + pagamento + ")." + seguir;
       case "Enviada":
-        return "Olá " + primeiro + "! A sua encomenda " + enc.numero + " da RJ Sports já está a caminho. Tenha à mão " + totalFinal + " para pagar na entrega (" + enc.pagamento + "). Obrigado!";
+        return "Olá " + primeiro + "! A sua encomenda " + enc.numero + " da RJ Sports já está a caminho. Tenha à mão " + totalFinal + " para pagar na entrega (" + pagamento + "). Obrigado!" + seguir;
       case "Entregue":
         return "Olá " + primeiro + "! Obrigado por comprar na RJ Sports. Esperamos que goste da sua encomenda " + enc.numero + ". Qualquer questão, estamos por aqui!";
       case "Cancelada":
@@ -44,7 +73,7 @@
           "\n\nProdutos: " + RJSA.preco(enc.total) +
           (enc.desconto ? " (já com o desconto " + enc.codigoDesconto + " de " + RJSA.preco(enc.desconto) + ")" : "") +
           "\nEntrega: " + taxa + "\nTotal a pagar na entrega: " + totalFinal +
-          "\nPagamento: " + enc.pagamento + "\n\nPodemos confirmar a encomenda?";
+          "\nPagamento: " + pagamento + "\n\nPodemos confirmar a encomenda?";
     }
   }
 
@@ -165,6 +194,7 @@
       mudarEstado(enc, ev.target.value, "");
       RJSA.aviso(numero + " → " + ev.target.value);
       desenhar();
+      proporAvisoCliente(enc);
     });
 
     desenhar();
@@ -311,6 +341,7 @@
         if (mudarEstado(enc, novo, nota)) {
           RJSA.aviso("Estado atualizado para " + novo + ".");
           desenhar();
+          proporAvisoCliente(enc);
         }
       }
       if (ev.target.closest("[data-guardar-notas]")) {

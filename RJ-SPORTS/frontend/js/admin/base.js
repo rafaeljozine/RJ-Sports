@@ -30,6 +30,7 @@ window.RJSA = window.RJSA || {};
     relatorios: I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
     configuracoes: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>'),
     loja: I('<path d="M3 9 5 4h14l2 5M3 9h18v11H3zM3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>'),
+    promocoes: I('<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>'),
     avaliacoes: I('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
     carrinhos: I('<path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/><path d="M12 8v3M12 13.5v.01"/>'),
     sair: I('<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l5-5-5-5M15 12H3"/>'),
@@ -498,7 +499,8 @@ window.RJSA = window.RJSA || {};
     return new Promise(function (resolver) {
       var fundo = abrirJanela(
         '<div class="janela__topo"><h2>' + e(opcoes.titulo || "Confirmar") + "</h2></div>" +
-        '<div class="janela__corpo"><p>' + e(opcoes.texto || "") + "</p></div>" +
+        '<div class="janela__corpo"><p>' + e(opcoes.texto || "") + "</p>" +
+        (opcoes.previa ? '<blockquote class="previa-mensagem">' + e(opcoes.previa) + "</blockquote>" : "") + "</div>" +
         '<div class="janela__rodape">' +
         '<button class="btn-adm" data-r="nao">Cancelar</button>' +
         '<button class="btn-adm ' + (opcoes.perigo ? "btn-adm--perigo" : "btn-adm--primario") + '" data-r="sim">' + e(opcoes.botao || "Confirmar") + "</button>" +
@@ -539,6 +541,13 @@ window.RJSA = window.RJSA || {};
         }).join("") + "</select>";
       } else if (c.tipo === "textarea") {
         controlo = "<textarea" + nome + ">" + e(v) + "</textarea>";
+      } else if (c.tipo === "multi") {
+        // lista de caixas de escolha; o valor é uma lista
+        var marcados = Array.isArray(v) ? v : [];
+        controlo = '<div class="escolha-multipla" id="jf-' + c.id + '">' + c.opcoes.map(function (o) {
+          return '<label><input type="checkbox" name="' + c.id + '" value="' + e(o.valor) + '"' +
+            (marcados.indexOf(o.valor) > -1 ? " checked" : "") + "> " + e(o.texto) + "</label>";
+        }).join("") + "</div>";
       } else if (c.tipo === "interruptor") {
         return '<div class="campo' + (c.inteiro ? " campo--inteiro" : "") + '"><label class="interruptor"><input type="checkbox"' + nome +
           (v ? " checked" : "") + '><span class="interruptor__trilho"></span>' + e(c.rotulo) + "</label></div>";
@@ -566,6 +575,23 @@ window.RJSA = window.RJSA || {};
         '<button type="submit" class="btn-adm btn-adm--primario">' + e(opcoes.botao || "Guardar") + "</button></div>" +
         "</form>");
       var form = fundo.querySelector("form");
+      // campos que só aparecem conforme outros (cfg.mostrarSe(valoresAtuais))
+      function valorAtual(c) {
+        if (c.tipo === "multi") return [].slice.call(form.querySelectorAll('input[name="' + c.id + '"]:checked')).map(function (x) { return x.value; });
+        var el = form.elements[c.id];
+        return c.tipo === "interruptor" ? el.checked : el.value;
+      }
+      function atualizarVisiveis() {
+        var atuais = {};
+        opcoes.campos.forEach(function (c) { atuais[c.id] = valorAtual(c); });
+        opcoes.campos.forEach(function (c) {
+          if (!c.mostrarSe) return;
+          var bloco = form.querySelector('[data-campo="' + c.id + '"]');
+          if (bloco) bloco.hidden = !c.mostrarSe(atuais);
+        });
+      }
+      form.addEventListener("change", atualizarVisiveis);
+      atualizarVisiveis();
       var primeiro = form.querySelector("input:not([type=checkbox]), select, textarea");
       if (primeiro) primeiro.focus();
 
@@ -591,11 +617,14 @@ window.RJSA = window.RJSA || {};
         opcoes.campos.forEach(function (c) {
           var el = form.elements[c.id];
           var v;
-          if (c.tipo === "interruptor") v = el.checked;
+          var bloco0 = form.querySelector('[data-campo="' + c.id + '"]');
+          if (bloco0 && bloco0.hidden) { resultado[c.id] = c.tipo === "multi" ? [] : ""; return; }
+          if (c.tipo === "multi") v = valorAtual(c);
+          else if (c.tipo === "interruptor") v = el.checked;
           else if (c.tipo === "number") v = el.value === "" ? null : Number(el.value);
           else v = el.value.trim();
           resultado[c.id] = v;
-          var vazio = v === "" || v === null;
+          var vazio = v === "" || v === null || (Array.isArray(v) && !v.length);
           var invalido = c.obrigatorio && vazio;
           if (!invalido && c.validar) invalido = c.validar(v, resultado) === false;
           if (invalido) {
@@ -737,6 +766,7 @@ window.RJSA = window.RJSA || {};
     { id: "produtos", texto: "Produtos", href: "produtos.html" },
     { id: "categorias", texto: "Categorias", href: "categorias.html" },
     { id: "fornecedores", texto: "Fornecedores", href: "fornecedores.html" },
+    { id: "promocoes", texto: "Promoções", href: "promocoes.html" },
     { id: "campanhas", texto: "Campanhas", href: "campanhas.html" },
     { id: "avaliacoes", texto: "Avaliações", href: "avaliacoes.html" },
     { grupo: "Gestão" },

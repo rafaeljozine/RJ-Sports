@@ -49,6 +49,8 @@ Este modo de demonstração só existe em **localhost** (e endereços `.localhos
 - **Pesquisa** — sem acentos, singular/plural, pequenos erros de escrita e **sinónimos** ("camisa" encontra camisola, camiseta, t-shirt, jersey…), com resultados por relevância, sugestões enquanto se escreve e "Pesquisas relacionadas". Para acrescentar sinónimos, edite `RJS.SINONIMOS` em `frontend/js/produtos.js`.
 - **Imagens** — cada foto do Unsplash é pedida em várias larguras (`srcset`, função `RJS.atributosImagem` em `js/produtos.js`) e o navegador descarrega só a que precisa; no carrossel do topo só a 1.ª foto é descarregada logo, as outras um pouco antes de aparecerem.
 - **Encomendas** — o checkout envia para `POST /api/encomendas`. O servidor **recalcula os preços** a partir da base de dados (o navegador não consegue alterá-los), valida o telefone de Moçambique e o tamanho, aplica a taxa da zona e devolve o número `RJS-123456`. O cliente envia ainda a encomenda pelo WhatsApp.
+- **Promoções com prazo** — no painel (**Promoções**): −X% em todos os produtos, numa categoria ou em produtos escolhidos, entre duas datas/horas. Durante o prazo, o servidor aplica o preço com desconto (arredondado às dezenas) no catálogo, no checkout e nos carrinhos abandonados; a loja mostra o selo, o preço riscado e quanto falta (contagem decrescente na página do produto). No fim, os preços voltam sozinhos. Se duas promoções apanharem o mesmo produto, vale a maior. Os selos (−%, Novo) ficam no **canto superior direito** das fotos, para não taparem o logótipo dos cartazes (à esquerda).
+- **Aviso ao cliente** — ao mudar o estado de uma encomenda no painel (Confirmada, Enviada, Entregue, Cancelada), abre-se uma janela com a mensagem de WhatsApp já escrita (com o link para acompanhar a encomenda); "Abrir no WhatsApp" abre a conversa e o envio é feito por si.
 - **Códigos de desconto** — o cliente escreve o código no resumo do checkout (`POST /api/descontos/validar` mostra o desconto). Ao registar a encomenda, o servidor volta a validar a campanha (ligada, dentro das datas, acima da compra mínima) e grava o desconto e o código; o `total` da encomenda já vem com o desconto.
 - **Acompanhar** — `GET /api/encomendas/:numero?telefone=…` só responde se o telefone coincidir.
 - **Painel** — login com cookie de sessão `httpOnly`/`SameSite=Strict` (JWT) e palavra-passe com bcrypt. As páginas recebem os dados de `/api/admin/dados.js` e cada gravação envia ao servidor só o que mudou.
@@ -147,6 +149,7 @@ Para uma loja deste tamanho, os planos gratuitos chegam para começar.
 | `ADMIN_NOME` | opcional |
 | `SITE_URL` | opcional — sem ela usa o endereço de produção do Vercel |
 | `TELEGRAM_BOT_TOKEN` · `TELEGRAM_CHAT_ID` | opcional — avisos de novas encomendas e avaliações no Telegram (ver abaixo) |
+| `CRON_SECRET` | opcional — liga o relatório semanal no Telegram (ver abaixo) |
 
 Para gerar o `JWT_SECRET`: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
@@ -175,6 +178,8 @@ Depois disso, cada `git push` publica de novo sozinho.
 5. Carregue em **Enviar mensagem de teste**.
 
 Cada encomenda nova e cada avaliação nova geram uma mensagem. Se o Telegram falhar, a encomenda fica feita na mesma.
+
+**Relatório semanal:** todas as segundas às 08:00 (hora de Maputo) o Vercel chama `/api/cron/relatorio-semanal` (ver `crons` no `vercel.json`) e chega ao Telegram o resumo dos últimos 7 dias: encomendas, vendas, valor médio, lucro estimado, mais vendidos, avaliações, encomendas por confirmar e carrinhos abandonados. Para ligar, adicione no Vercel a variável `CRON_SECRET` (texto aleatório, ex.: o mesmo comando do `JWT_SECRET`) e faça **Redeploy**; sem ela a rota recusa tudo. No painel há também **Enviar relatório da semana agora**.
 
 ### Domínio próprio (ex.: `rjsports.co.mz`)
 

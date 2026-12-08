@@ -22,15 +22,17 @@ async function guardarConfiguracaoLoja(dados) {
 
 /** Catálogo que o site usa (só produtos visíveis, sem custos nem fornecedores) */
 async function catalogoPublico() {
-  const [produtos, categorias, loja, avaliacoes] = await Promise.all([
+  const promocoes = require("./promocaoService");
+  const [produtos, categorias, loja, avaliacoes, promos] = await Promise.all([
     prisma.produto.findMany({ where: { ativo: true }, orderBy: { criadoEm: "asc" } }),
     prisma.categoria.findMany({ orderBy: [{ ordem: "asc" }, { nome: "asc" }] }),
     obterConfiguracaoLoja(),
-    require("./avaliacaoService").resumos()
+    require("./avaliacaoService").resumos(),
+    promocoes.aDecorrer()
   ]);
   return {
-    produtos: produtos.map((p) => Object.assign(produtoParaApi(p, { publico: true }),
-      avaliacoes[p.id] ? { avaliacao: avaliacoes[p.id] } : {})),
+    produtos: produtos.map((p) => promocoes.aplicarNaLoja(Object.assign(produtoParaApi(p, { publico: true }),
+      avaliacoes[p.id] ? { avaliacao: avaliacoes[p.id] } : {}), promos)),
     categorias: categorias.map(simples.categorias.paraApi),
     loja
   };

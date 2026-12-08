@@ -152,6 +152,17 @@ const campanha = z.object({
   ativa: z.boolean().optional()
 });
 
+const promocao = z.object({
+  nome: texto(60).min(2),
+  percentagem: z.number().int().min(1).max(90),
+  alvo: z.enum(["todos", "categoria", "produtos"]),
+  categoriaId: textoOpcional(80),
+  produtos: z.array(z.string().trim().min(1).max(80)).max(500).optional().default([]),
+  inicio: z.string().datetime({ offset: true }),
+  fim: z.string().datetime({ offset: true }),
+  ativa: z.boolean().optional().default(true)
+});
+
 const despesa = z.object({
   id: idTexto,
   data: dataTexto,
@@ -185,5 +196,5 @@ const loja = z.object({
 module.exports = {
   ESTADOS, PAGAMENTOS, PROVINCIAS,
   checkout, validarDesconto, avaliacao, carrinho, carrinhoRemover, visibilidade, estadoCarrinho, login, conta, palavraPasse,
-  produto, categoria, fornecedor, zona, campanha, despesa, atualizarEncomenda, loja
+  produto, categoria, fornecedor, zona, campanha, promocao, despesa, atualizarEncomenda, loja
 };

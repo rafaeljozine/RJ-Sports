@@ -200,3 +200,19 @@ model CarrinhoAbandonado {
 
   @@index([atualizadoEm])
 }
+
+// Promoção com prazo: −X% em todos os produtos, numa categoria ou em produtos escolhidos
+model Promocao {
+  id          Int      @id @default(autoincrement())
+  nome        String
+  percentagem Int
+  alvo        String   @default("todos") // todos | categoria | produtos
+  categoriaId String?
+  produtos    String   @default("[]") // ids (JSON), quando alvo = produtos
+  inicio      DateTime
+  fim         DateTime
+  ativa       Boolean  @default(true)
+  criadaEm    DateTime @default(now())
+
+  @@index([fim])
+}

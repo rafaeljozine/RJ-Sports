@@ -55,6 +55,8 @@ async function criarDoCheckout(dados) {
   const ids = [...new Set(dados.itens.map((i) => i.id))];
   const produtos = await prisma.produto.findMany({ where: { id: { in: ids }, ativo: true } });
   const porId = Object.fromEntries(produtos.map((p) => [p.id, p]));
+  const promocoes = require("./promocaoService");
+  const promos = await promocoes.aDecorrer();
 
   const itens = dados.itens.map((i) => {
     const p = porId[i.id];
@@ -69,15 +71,16 @@ async function criarDoCheckout(dados) {
     if (cores.length && !cores.includes(cor)) {
       throw erros.pedidoInvalido("Escolha uma cor válida para " + p.nome + ".");
     }
+    const preco = promocoes.precoAtual(p, promos);
     return {
       produtoId: p.id,
       nome: p.nome,
       tamanho: tamanhos.length ? tamanho : null,
       cor: cores.length ? cor : null,
       quantidade: i.quantidade,
-      preco: p.preco,
+      preco,
       custo: p.custo,
-      subtotal: p.preco * i.quantidade
+      subtotal: preco * i.quantidade
     };
   });
 

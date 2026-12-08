@@ -25,13 +25,15 @@ async function guardar(dados) {
   const ids = [...new Set(dados.itens.map((i) => i.id))];
   const produtos = await prisma.produto.findMany({ where: { id: { in: ids }, ativo: true } });
   const porId = Object.fromEntries(produtos.map((p) => [p.id, p]));
+  const promocoes = require("./promocaoService");
+  const promos = await promocoes.aDecorrer();
   const itens = dados.itens.filter((i) => porId[i.id]).map((i) => ({
     id: i.id,
     nome: porId[i.id].nome,
     tamanho: i.tamanho || "",
     cor: i.cor || "",
     quantidade: i.quantidade,
-    preco: porId[i.id].preco
+    preco: promocoes.precoAtual(porId[i.id], promos)
   }));
   if (!itens.length) return { ok: true };
   const total = itens.reduce((s, i) => s + i.preco * i.quantidade, 0);

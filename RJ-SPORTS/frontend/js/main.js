@@ -65,6 +65,9 @@
       '      <span class="preco__atual">' + RJS.formatarPreco(p.preco) + "</span>" +
       (emPromo ? '<span class="preco__antigo">' + RJS.formatarPreco(p.precoAntigo) + "</span>" : "") +
       "    </div>" +
+      (p.promocao && RJS.textoPrazoPromo(p.promocao.fim)
+        ? '<div class="cartao-produto__prazo">' + RJS.iconeRelogio + "<span>" + RJS.textoPrazoPromo(p.promocao.fim) + "</span></div>"
+        : "") +
       "  </div>" +
       "</article>"
     );

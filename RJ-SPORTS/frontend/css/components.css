@@ -253,15 +253,30 @@
   text-transform: uppercase;
 }
 
+/* selos à DIREITA, por baixo do coração: as fotos/cartazes têm o logótipo à esquerda */
 .cartao-produto__etiquetas {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 54px;
+  right: 10px;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
   gap: 6px;
+}
+
+.cartao-produto__prazo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  color: var(--cor-promo);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cartao-produto__prazo svg {
+  flex: none;
 }
 
 .cartao-produto__rapido {
