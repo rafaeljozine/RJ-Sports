@@ -397,3 +397,114 @@ a.cartao-contacto:hover .cartao-contacto__seta {
     width: 100%;
   }
 }
+
+/* ---------- Páginas legais (termos, privacidade, trocas) ---------- */
+.legal {
+  max-width: 760px;
+  margin-top: clamp(24px, 4vw, 40px);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.legal h2 {
+  margin: 2.2em 0 0.6em;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  scroll-margin-top: calc(var(--altura-header) + 16px);
+}
+
+.legal p,
+.legal ul,
+.legal ol {
+  margin: 0 0 1em;
+}
+
+.legal ul,
+.legal ol {
+  padding-left: 1.3em;
+}
+
+.legal li {
+  margin-bottom: 0.45em;
+}
+
+.legal a {
+  color: var(--cor-destaque);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.legal__data {
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+.legal__indice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 6px 20px;
+  padding: 16px 20px;
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
+  font-size: 0.9375rem;
+}
+
+.legal__indice a {
+  text-decoration: none;
+  color: var(--cor-texto);
+}
+
+.legal__indice a:hover {
+  color: var(--cor-destaque);
+}
+
+.legal__resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 12px;
+  margin: 8px 0 8px;
+}
+
+.legal__resumo div {
+  display: grid;
+  gap: 2px;
+  padding: 16px;
+  border-radius: var(--raio);
+  background: var(--cor-fundo-alt);
+  line-height: 1.4;
+}
+
+.legal__resumo strong {
+  font-size: 1.05rem;
+}
+
+.legal__resumo span {
+  color: var(--cor-texto-suave);
+  font-size: 0.875rem;
+}
+
+.tabela-legal {
+  overflow-x: auto;
+  margin: 0 0 1em;
+}
+
+.tabela-legal table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.tabela-legal th,
+.tabela-legal td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.1);
+  text-align: left;
+  vertical-align: top;
+}
+
+.tabela-legal th {
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--cor-texto-suave);
+}

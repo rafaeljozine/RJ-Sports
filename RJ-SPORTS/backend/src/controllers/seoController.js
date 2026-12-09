@@ -30,7 +30,7 @@ exports.sitemap = assincrono(async (req, res) => {
     prisma.categoria.findMany({ select: { id: true } })
   ]);
 
-  const paginas = ["/", "/loja.html", "/categoria.html", "/sobre.html", "/contactos.html", "/acompanhar.html"]
+  const paginas = ["/", "/loja.html", "/categoria.html", "/sobre.html", "/contactos.html", "/acompanhar.html", "/trocas.html", "/termos.html", "/privacidade.html"]
     .map((p) => ({ loc: raiz + p }))
     .concat(categorias.map((c) => ({ loc: raiz + "/loja.html?c=" + encodeURIComponent(c.id) })))
     .concat(produtos.map((p) => ({

@@ -171,6 +171,7 @@
       '        <li><a href="acompanhar.html">Acompanhar encomenda</a></li>' +
       '        <li><a href="sobre.html">Sobre nós</a></li>' +
       '        <li><a href="contactos.html">Contacte-nos</a></li>' +
+      '        <li><a href="trocas.html">Trocas e devoluções</a></li>' +
       "      </ul></div>" +
       '      <div><h3>Fale connosco</h3><ul class="rodape__links">' +
       '        <li><a href="https://wa.me/' + l.whatsapp + '" target="_blank" rel="noopener">WhatsApp</a></li>' +
@@ -180,7 +181,7 @@
       "    </div>" +
       '    <div class="rodape__base">' +
       "      <span>© " + new Date().getFullYear() + " " + l.nome + ". Todos os direitos reservados.</span>" +
-      "      <span>Preços em meticais (MT)</span>" +
+      '      <span class="rodape__legal"><a href="termos.html">Termos e condições</a> · <a href="privacidade.html">Privacidade</a> · Preços em meticais (MT)</span>' +
       "    </div>" +
       "  </div>" +
       "</footer>";

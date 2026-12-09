@@ -526,3 +526,9 @@
     margin-bottom: 10px;
   }
 }
+
+.checkout__termos a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

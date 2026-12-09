@@ -104,3 +104,13 @@
     gap: 32px;
   }
 }
+
+.rodape__legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rodape__legal a:hover {
+  color: #fff;
+}

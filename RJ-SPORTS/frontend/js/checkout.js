@@ -314,7 +314,7 @@
       ' Guardar os meus dados neste dispositivo para a próxima encomenda</label>' +
       '    <div class="checkout__enviar">' +
       '      <button type="submit" class="btn btn--destaque btn--bloco">Confirmar encomenda · ' + RJS.formatarPreco(total - valorDesconto()) + "</button>" +
-      '      <p class="checkout__termos">Ao confirmar, a RJ Sports entra em contacto para validar a encomenda antes do envio.</p>' +
+      '      <p class="checkout__termos">Ao confirmar, aceita os <a href="termos.html" target="_blank">Termos e condições</a> e a <a href="privacidade.html" target="_blank">Política de privacidade</a>. A RJ Sports entra em contacto para validar a encomenda antes do envio. <a href="trocas.html" target="_blank">Trocas em 24 h</a>.</p>' +
       "    </div>" +
       "  </form>" +
       htmlResumo(linhas, total) +
