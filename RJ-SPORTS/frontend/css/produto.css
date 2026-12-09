@@ -27,7 +27,7 @@
 
 .produto {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(24px, 5vw, 72px);
   align-items: start;
 }
@@ -41,6 +41,16 @@
 .produto__media {
   position: sticky;
   top: calc(var(--altura-header) + 20px);
+  /* no computador a foto não passa dos 620 px de largura (quadrada) */
+  width: 100%;
+  max-width: 620px;
+  justify-self: end;
+}
+
+@media (min-width: 901px) {
+  .produto .produto__imagem {
+    aspect-ratio: 1 / 1;
+  }
 }
 
 .produto__imagem {
@@ -728,6 +738,8 @@ body.sem-rolar {
 
   .produto__media {
     position: static;
+    max-width: 560px;
+    justify-self: center;
   }
 
   .produto__imagem {
