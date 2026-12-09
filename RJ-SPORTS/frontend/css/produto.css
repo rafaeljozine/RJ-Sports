@@ -58,7 +58,8 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--raio);
-  background: var(--cor-fundo-alt);
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.06);
   cursor: zoom-in;
 }
 
@@ -67,7 +68,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain; /* foto inteira, sem cortes */
   color: transparent;
   font-size: 0;
   transition: transform 0.2s ease-out;
@@ -207,7 +208,8 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff;
 }
 
 .galeria__miniatura:hover,

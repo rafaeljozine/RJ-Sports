@@ -189,7 +189,9 @@
   aspect-ratio: 4 / 5;
   overflow: hidden;
   border-radius: var(--raio);
-  background: var(--cor-fundo-alt);
+  /* branco: a foto aparece inteira (contain) e o espaço que sobra fica branco */
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.06);
   /* elevação suave ao passar o rato */
   transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.35s ease !important;
 }
@@ -226,16 +228,15 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  /* a foto aparece sempre INTEIRA: nada é cortado (ex.: logótipo no canto do cartaz) */
+  object-fit: contain;
   /* esconde o texto alternativo enquanto a imagem carrega ou falha */
   color: transparent;
   font-size: 0;
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.cartao-produto:hover .cartao-produto__media img {
-  transform: scale(1.05);
-}
+/* sem ampliar ao passar o rato: ampliar cortaria as bordas da foto */
 
 .cartao-produto__media img {
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) !important;
