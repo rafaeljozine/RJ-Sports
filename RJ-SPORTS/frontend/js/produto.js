@@ -154,7 +154,7 @@
     (emPromo ? '<span class="preco__antigo">' + RJS.formatarPreco(p.precoAntigo) + "</span>" : "") +
     "    </div>" +
     (p.promocao && new Date(p.promocao.fim) > new Date()
-      ? '<p class="produto__prazo">' + RJS.iconeRelogio + "<span>Promoção −" + p.promocao.percentagem + "% termina em <strong data-contagem=\"" +
+      ? '<p class="produto__prazo">' + RJS.iconeRelogio + "<span>Promoção −" + p.promocao.percentagem + "% termina em <strong data-fim-promo=\"" +
         e(p.promocao.fim) + '">' + RJS.contagemPromo(p.promocao.fim) + "</strong></span></p>"
       : "") +
     '    <p class="produto__nota-pagamento">' + ICONES.dinheiro + " Paga apenas quando receber. Taxa de entrega confirmada por telefone.</p>" +

@@ -880,6 +880,6 @@ RJS.iconeRelogio = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" 
 
 // atualiza as contagens decrescentes visíveis (página do produto)
 setInterval(function () {
-  var els = document.querySelectorAll("[data-contagem]");
-  for (var i = 0; i < els.length; i++) els[i].textContent = RJS.contagemPromo(els[i].getAttribute("data-contagem"));
+  var els = document.querySelectorAll("[data-fim-promo]");
+  for (var i = 0; i < els.length; i++) els[i].textContent = RJS.contagemPromo(els[i].getAttribute("data-fim-promo"));
 }, 1000);
