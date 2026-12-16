@@ -79,7 +79,7 @@ Este modo de demonstração só existe em **localhost** (e endereços `.localhos
 - Ao mudar a palavra-passe, **as sessões abertas noutros dispositivos terminam**.
 
 **Navegador**
-- Content-Security-Policy **sem scripts embutidos** (`script-src 'self'`, `script-src-attr 'none'`): não há código JavaScript dentro do HTML.
+- Content-Security-Policy **sem scripts embutidos** (`script-src 'self'`, `script-src-attr 'none'`): não há código JavaScript dentro do HTML. No Vercel, as páginas da loja aceitam também o Pixel da Meta (`js/pixel.js`); o painel `/admin` não. Fora do Vercel, é preciso acrescentar os mesmos endereços em `backend/src/app.js`.
 - `X-Frame-Options: DENY`, HSTS e `Permissions-Policy` (câmara, microfone, localização e pagamentos desligados).
 - O painel fica com `noindex`.
 

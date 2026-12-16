@@ -548,6 +548,9 @@
   }
 
   function concluir(encomenda, linhas, cliente, pagamentoId) {
+    // Avisa js/pixel.js (só encomendas mesmo registadas no servidor)
+    if (RJS.modoApi) document.dispatchEvent(new CustomEvent("encomenda:registada", { detail: encomenda }));
+
     // Atalho em "Acompanhar encomenda". Com servidor guarda só o número,
     // a data, o total e o telefone (o resto vem do servidor quando se abre);
     // na demonstração sem servidor guarda a encomenda inteira.
