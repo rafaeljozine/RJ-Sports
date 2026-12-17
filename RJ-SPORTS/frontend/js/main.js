@@ -194,6 +194,32 @@
   }
 })();
 
+/* ---------- SEO: descrição, endereço canónico e noindex ----------
+   O endereço canónico diz ao Google qual é a versão "oficial" de cada
+   página (evita o aviso "Página duplicada sem versão canónica"). */
+RJS.definirSeo = function (o) {
+  function meta(nome) {
+    var m = document.head.querySelector('meta[name="' + nome + '"]');
+    if (!m) { m = document.createElement("meta"); m.setAttribute("name", nome); document.head.appendChild(m); }
+    return m;
+  }
+  if (o.descricao) {
+    var texto = String(o.descricao).replace(/\s+/g, " ").trim();
+    if (texto.length > 160) texto = texto.slice(0, 157).replace(/\s+\S*$/, "") + "…";
+    meta("description").setAttribute("content", texto);
+  }
+  var c = document.head.querySelector('link[rel="canonical"]');
+  if (o.caminho) {
+    if (!c) { c = document.createElement("link"); c.rel = "canonical"; document.head.appendChild(c); }
+    c.href = location.origin + "/" + o.caminho;
+  } else if (c) {
+    c.remove();
+  }
+  var robots = document.head.querySelector('meta[name="robots"]');
+  if (o.noindex) meta("robots").setAttribute("content", "noindex, follow");
+  else if (robots) robots.remove();
+};
+
 /* as estrelas dos cartões desenhados a qualquer momento */
 if ("MutationObserver" in window) {
   new MutationObserver(function () { RJS.pintarEstrelas(); }).observe(document.body, { childList: true, subtree: true });

@@ -15,6 +15,10 @@ const escaparXml = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;")
 exports.robots = (req, res) => {
   res.type("text/plain").send(
     "User-agent: *\n" +
+    // as páginas da loja desenham os produtos a partir do catálogo: o Google
+    // tem de o poder ler, senão todas as páginas de produto parecem iguais
+    "Allow: /api/catalogo.js\n" +
+    "Allow: /api/fotos/\n" +
     "Disallow: /admin/\n" +
     "Disallow: /api/\n" +
     "Disallow: /carrinho.html\n" +

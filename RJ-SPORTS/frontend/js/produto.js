@@ -25,6 +25,7 @@
       "<p>Este produto pode ter sido removido ou o endereço está incorreto.</p>" +
       '<a class="btn" href="loja.html">Ver todos os produtos</a></div>';
     document.title = "Produto não encontrado — RJ Sports";
+    RJS.definirSeo({ noindex: true });
     return;
   }
 
@@ -37,6 +38,10 @@
   var estado = { tamanho: "", cor: cores.length === 1 ? cores[0].nome : "", quantidade: 1 };
 
   document.title = p.nome + " — RJ Sports";
+  RJS.definirSeo({
+    caminho: "produto.html?id=" + encodeURIComponent(p.id),
+    descricao: p.descricao ? RJS.resumoDescricao(p.descricao) : p.nome + " com pagamento na entrega em todo Moçambique."
+  });
 
   /* "Para: Homem · Mulher" e, para criança, as idades */
   function htmlPublico() {

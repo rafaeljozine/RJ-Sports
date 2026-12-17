@@ -183,6 +183,14 @@
     }
     document.getElementById("titulo-loja").textContent = titulo;
     document.title = titulo + " — RJ Sports";
+    // pesquisas não se indexam; categoria e público têm endereço próprio
+    var canon = [];
+    if (estado.categorias.length === 1) canon.push("c=" + encodeURIComponent(estado.categorias[0]));
+    if (estado.publico) canon.push("p=" + encodeURIComponent(estado.publico));
+    RJS.definirSeo({
+      caminho: "loja.html" + (canon.length ? "?" + canon.join("&") : ""),
+      noindex: !!estado.q || estado.categorias.length > 1
+    });
 
     var caixaRel = document.getElementById("pesquisas-relacionadas");
     var relacionadas = estado.q ? RJS.pesquisasRelacionadas(estado.q) : [];
